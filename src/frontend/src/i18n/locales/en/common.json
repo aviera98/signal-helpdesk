@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Stage 3 — Real-Time SignalR"
+    "badge": "Stage 4 — SLA & Analytics"
   },
   "controls": {
     "languageLabel": "Select interface language",
@@ -19,7 +19,7 @@
     "overview": "Overview",
     "tickets": "Tickets",
     "team": "Team Members",
-    "slaSoon": "SLA Policies (Stage 4)",
+    "sla": "SLA Policies",
     "signOut": "Sign out",
     "organization": "Workspace"
   },
@@ -129,6 +129,7 @@
     "colTitle": "Subject",
     "colStatus": "Status",
     "colPriority": "Priority",
+    "colSla": "SLA",
     "colAssignee": "Assignee",
     "unassigned": "Unassigned",
     "pagination": "Page {{page}} of {{totalPages}} ({{totalCount}} total)",
@@ -149,6 +150,7 @@
     "requesterLabel": "Requester",
     "createdAtLabel": "Created",
     "firstResponseLabel": "First response",
+    "slaDueLabel": "Resolution SLA due",
     "systemActor": "System",
     "statuses": {
       "Open": "Open",
@@ -163,6 +165,12 @@
       "High": "High",
       "Critical": "Critical"
     },
+    "slaStatuses": {
+      "OnTrack": "On Track",
+      "AtRisk": "At Risk",
+      "Breached": "Breached",
+      "Met": "Met"
+    },
     "activities": {
       "Created": "created this ticket",
       "StatusChanged": "updated the status",
@@ -170,8 +178,39 @@
       "Assigned": "assigned an agent",
       "Unassigned": "unassigned the ticket",
       "CommentAdded": "posted a public reply",
-      "InternalNoteAdded": "added an internal note"
+      "InternalNoteAdded": "added an internal note",
+      "SlaAtRisk": "flagged SLA as At Risk",
+      "SlaBreached": "flagged SLA as Breached"
     }
+  },
+  "dashboard": {
+    "cacheHit": "Cached (Redis)",
+    "cacheFresh": "Live Query",
+    "activeBacklog": "Active Backlog",
+    "totalTicketsCount": "{{count}} total tickets",
+    "slaCompliance": "SLA Compliance",
+    "slaMetCount": "{{count}} resolved within SLA",
+    "slaAlerts": "SLA Alerts",
+    "slaBreakdown": "{{atRisk}} at risk · {{breached}} breached",
+    "mttr": "Avg Resolution (MTTR)",
+    "resolvedCount": "{{count}} resolved/closed",
+    "byPriorityTitle": "Tickets by Priority",
+    "agentWorkloadTitle": "Active Agent Workload",
+    "noAssignedTickets": "No active tickets currently assigned."
+  },
+  "sla": {
+    "title": "SLA Policies",
+    "subtitle": "Configure first-response and resolution targets per priority for your organization.",
+    "readOnlyNotice": "Agents can inspect active SLA targets. Only Owners and Admins can modify policies.",
+    "cardTitle": "Targets by Priority",
+    "cardSubtitle": "Background SLA monitors evaluate active tickets every 60 seconds and push live alerts.",
+    "loading": "Loading SLA policies...",
+    "firstResponseCol": "First Response (min)",
+    "resolutionCol": "Resolution (min)",
+    "thresholdCol": "At-Risk (%)",
+    "saveButton": "Save SLA policies",
+    "saving": "Saving...",
+    "savedSuccess": "SLA policies updated successfully."
   },
   "realtime": {
     "status": {

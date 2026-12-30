@@ -21,7 +21,7 @@ import {
   getTicketByIdApi,
   getTicketCommentsApi,
 } from '@/features/tickets/ticketsApi';
-import { priorityBadgeVariant, statusBadgeVariant } from '@/pages/TicketsPage';
+import { priorityBadgeVariant, slaBadgeVariant, statusBadgeVariant } from '@/pages/TicketsPage';
 import { STAFF_ROLES } from '@/types/auth';
 import {
   TICKET_PRIORITIES,
@@ -213,6 +213,9 @@ export function TicketDetailPage() {
                 </Badge>
                 <Badge variant={priorityBadgeVariant(ticket.priority)}>
                   {t(`tickets.priorities.${ticket.priority}`)}
+                </Badge>
+                <Badge variant={slaBadgeVariant(ticket.slaStatus)}>
+                  {t('tickets.colSla')}: {t(`tickets.slaStatuses.${ticket.slaStatus}`)}
                 </Badge>
                 {ticket.category && <Badge variant="outline">{ticket.category.name}</Badge>}
               </div>
@@ -473,6 +476,14 @@ export function TicketDetailPage() {
                       {t('tickets.firstResponseLabel')}:{' '}
                     </span>
                     {new Date(ticket.firstRespondedAtUtc).toLocaleString()}
+                  </div>
+                )}
+                {ticket.resolutionDueAtUtc && (
+                  <div>
+                    <span className="font-medium text-foreground">
+                      {t('tickets.slaDueLabel')}:{' '}
+                    </span>
+                    {new Date(ticket.resolutionDueAtUtc).toLocaleString()}
                   </div>
                 )}
               </div>

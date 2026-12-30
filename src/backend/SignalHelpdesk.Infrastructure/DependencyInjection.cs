@@ -8,19 +8,23 @@ using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using SignalHelpdesk.Application.Abstractions.Caching;
 using SignalHelpdesk.Application.Abstractions.Localization;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
 using SignalHelpdesk.Application.Abstractions.Realtime;
 using SignalHelpdesk.Application.Abstractions.Security;
+using SignalHelpdesk.Application.Abstractions.Sla;
 using SignalHelpdesk.Application.Abstractions.Tenancy;
 using SignalHelpdesk.Application.Behaviors;
+using SignalHelpdesk.Infrastructure.Caching;
 using SignalHelpdesk.Infrastructure.Localization;
 using SignalHelpdesk.Infrastructure.Messaging;
 using SignalHelpdesk.Infrastructure.Persistence;
 using SignalHelpdesk.Infrastructure.Persistence.Repositories;
 using SignalHelpdesk.Infrastructure.Realtime;
 using SignalHelpdesk.Infrastructure.Security;
+using SignalHelpdesk.Infrastructure.Sla;
 using SignalHelpdesk.Infrastructure.Tenancy;
 using StackExchange.Redis;
 
@@ -59,7 +63,10 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
+        services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
 
+        services.AddMemoryCache();
         services.AddScoped<IHelpdeskRealtimeNotifier, SignalRHelpdeskRealtimeNotifier>();
 
         var useRedis = configuration.GetValue<bool>("SignalR:UseRedisBackplane");
@@ -69,8 +76,16 @@ public static class DependencyInjection
                 ConnectionMultiplexer.Connect(redisConnection));
         }
 
+        services.AddSingleton<ICacheService>(sp =>
+            new RedisCacheService(
+                sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>(),
+                sp.GetService<IConnectionMultiplexer>()));
+
         services.AddSingleton<ITicketPresenceTracker>(sp =>
             new RedisTicketPresenceTracker(sp.GetService<IConnectionMultiplexer>()));
+
+        services.AddSingleton<ISlaMonitorService, SlaMonitorService>();
+        services.AddHostedService<SlaMonitorBackgroundService>();
 
         services.AddStackExchangeRedisCache(options =>
         {

@@ -153,6 +153,8 @@ describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => 
       description: 'Seeing intermittent 502 responses.',
       status: 'Open',
       priority: 'Critical',
+      slaStatus: 'AtRisk',
+      resolutionDueAtUtc: new Date(Date.now() + 3600_000).toISOString(),
       category: { id: 'cat-1', name: 'Technical Incident', colorHex: '#ef4444' },
       requester: { id: 'u-req', fullName: 'Casey Customer', email: 'customer@acme.test' },
       assignedAgent: null,
@@ -303,5 +305,79 @@ describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => 
       expect(screen.getByText('SIG-1001')).toBeInTheDocument();
     });
     expect(screen.queryByRole('button', { name: /Internal Note/i })).not.toBeInTheDocument();
+  });
+
+  it('renders Redis-cached Operational Dashboard KPIs on / for Staff', async () => {
+    const ownerSession: AuthResponse = {
+      accessToken: 'fake-owner-token',
+      accessTokenExpiresAtUtc: new Date(Date.now() + 60_000).toISOString(),
+      refreshToken: 'fake-refresh-token',
+      user: {
+        id: 'u-owner',
+        email: 'owner@acme.test',
+        fullName: 'Alice Owner',
+        role: 'Owner',
+        organization: { id: 'org-1', name: 'Acme Ops', slug: 'acme-ops' },
+      },
+    };
+    saveAuthSession(ownerSession);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('/api/v1/auth/me')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(ownerSession.user), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/dashboard/summary')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              totalTickets: 12,
+              openCount: 4,
+              inProgressCount: 3,
+              waitingOnCustomerCount: 1,
+              resolvedCount: 2,
+              closedCount: 2,
+              slaOnTrackCount: 6,
+              slaAtRiskCount: 1,
+              slaBreachedCount: 1,
+              slaMetCount: 4,
+              slaCompliancePercent: 91.7,
+              averageResolutionMinutes: 42.5,
+              byPriority: [
+                { priority: 'Critical', count: 2 },
+                { priority: 'High', count: 5 },
+              ],
+              agentWorkload: [{ agentId: 'a-1', agentName: 'Elena Agent', activeTickets: 3 }],
+              computedAtUtc: new Date().toISOString(),
+              servedFromCache: true,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }
+      if (url.includes('/api/v1/notifications')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ items: [], unreadCount: 0 }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithRouter(['/']);
+
+    await waitFor(() => {
+      expect(screen.getByText('Cached (Redis)')).toBeInTheDocument();
+      expect(screen.getByText('91.7%')).toBeInTheDocument();
+      expect(screen.getByText('42.5m')).toBeInTheDocument();
+      expect(screen.getByText('Elena Agent')).toBeInTheDocument();
+    });
   });
 });

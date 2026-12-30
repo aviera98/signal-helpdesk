@@ -3,6 +3,7 @@ import { AppShell } from '@/layouts/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { RegisterOrganizationPage } from '@/pages/RegisterOrganizationPage';
+import { SlaPoliciesPage } from '@/pages/SlaPoliciesPage';
 import { TeamMembersPage } from '@/pages/TeamMembersPage';
 import { TicketDetailPage } from '@/pages/TicketDetailPage';
 import { TicketsPage } from '@/pages/TicketsPage';
@@ -31,6 +32,14 @@ export function App() {
           element={
             <RoleGuard allowedRoles={STAFF_ROLES}>
               <TeamMembersPage />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/sla-policies"
+          element={
+            <RoleGuard allowedRoles={STAFF_ROLES}>
+              <SlaPoliciesPage />
             </RoleGuard>
           }
         />

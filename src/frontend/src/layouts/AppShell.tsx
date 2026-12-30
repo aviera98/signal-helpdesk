@@ -78,28 +78,38 @@ export function AppShell() {
           </NavLink>
 
           {isStaff && (
-            <NavLink
-              to="/team"
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                )
-              }
-            >
-              <Users className="h-4 w-4" aria-hidden="true" />
-              <span>{t('nav.team')}</span>
-            </NavLink>
-          )}
+            <>
+              <NavLink
+                to="/team"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  )
+                }
+              >
+                <Users className="h-4 w-4" aria-hidden="true" />
+                <span>{t('nav.team')}</span>
+              </NavLink>
 
-          <div className="pt-3">
-            <div className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground/60">
-              <Clock className="h-4 w-4" aria-hidden="true" />
-              <span>{t('nav.slaSoon')}</span>
-            </div>
-          </div>
+              <NavLink
+                to="/sla-policies"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  )
+                }
+              >
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                <span>{t('nav.sla')}</span>
+              </NavLink>
+            </>
+          )}
         </nav>
 
         <div className="border-t border-border p-4 space-y-3">

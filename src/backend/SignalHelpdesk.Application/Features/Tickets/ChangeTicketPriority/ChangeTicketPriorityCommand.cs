@@ -1,7 +1,9 @@
 using System.Text.Json;
 using FluentValidation;
+using SignalHelpdesk.Application.Abstractions.Caching;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
+using SignalHelpdesk.Application.Abstractions.Realtime;
 using SignalHelpdesk.Application.Abstractions.Security;
 using SignalHelpdesk.Application.Abstractions.Tenancy;
 using SignalHelpdesk.Application.Features.Tickets.Common;
@@ -27,6 +29,9 @@ internal sealed class ChangeTicketPriorityCommandHandler(
     ITenantContext tenantContext,
     ICurrentUser currentUser,
     ITicketRepository ticketRepository,
+    ISlaPolicyRepository slaPolicyRepository,
+    ICacheService cacheService,
+    IHelpdeskRealtimeNotifier realtimeNotifier,
     IUnitOfWork unitOfWork)
     : ICommandHandler<ChangeTicketPriorityCommand, TicketDetailDto>
 {
@@ -51,6 +56,12 @@ internal sealed class ChangeTicketPriorityCommandHandler(
             var utcNow = DateTimeOffset.UtcNow;
             ticket.ChangePriority(command.Priority, utcNow);
 
+            var slaPolicy = await slaPolicyRepository.GetByPriorityForCurrentTenantAsync(command.Priority, cancellationToken);
+            if (slaPolicy is not null)
+            {
+                ticket.ApplySlaPolicy(slaPolicy);
+            }
+
             ticketRepository.AddActivity(TicketActivity.Create(
                 tenantContext.OrganizationId.Value,
                 ticket.Id,
@@ -60,6 +71,8 @@ internal sealed class ChangeTicketPriorityCommandHandler(
                 utcNow));
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
+            await cacheService.RemoveAsync(CacheKeys.DashboardSummary(tenantContext.OrganizationId.Value), cancellationToken);
+            await realtimeNotifier.NotifyDashboardInvalidatedAsync(tenantContext.OrganizationId.Value, cancellationToken);
         }
 
         return Result.Success(TicketMapper.ToDetail(ticket));

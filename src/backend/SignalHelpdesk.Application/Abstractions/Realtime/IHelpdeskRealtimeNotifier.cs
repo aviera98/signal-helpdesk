@@ -39,6 +39,12 @@ public sealed record TicketTypingPayload(
     string FullName,
     bool IsTyping);
 
+public sealed record TicketSlaAlertRealtimePayload(
+    Guid TicketId,
+    string Code,
+    string SlaStatus,
+    DateTimeOffset OccurredOnUtc);
+
 public interface IHelpdeskRealtimeNotifier
 {
     Task NotifyTicketCreatedAsync(
@@ -62,5 +68,14 @@ public interface IHelpdeskRealtimeNotifier
     Task NotifyUserAsync(
         Guid userId,
         NotificationDto notification,
+        CancellationToken cancellationToken = default);
+
+    Task NotifySlaAlertAsync(
+        Guid organizationId,
+        TicketSlaAlertRealtimePayload payload,
+        CancellationToken cancellationToken = default);
+
+    Task NotifyDashboardInvalidatedAsync(
+        Guid organizationId,
         CancellationToken cancellationToken = default);
 }

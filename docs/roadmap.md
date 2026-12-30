@@ -13,8 +13,8 @@
 | **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Completada | 100% |
 | **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Completada | 100% |
 | **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Completada | 100% |
-| **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Siguiente | 0% |
-| **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Pendiente | 0% |
+| **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Completada | 100% |
+| **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Siguiente | 0% |
 | **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Pendiente | 0% |
 
 ---
@@ -83,12 +83,12 @@
 ### Etapa 4 — Motor de SLA, Background Workers & Dashboard con Caché Redis
 **Objetivo:** Agregar inteligencia operativa asíncrona y analítica de alto rendimiento.
 
-- [ ] Modelar `SlaPolicy` por organización y prioridad (con seed automático en el onboarding y pantalla de configuración para `Admin`).
-- [ ] Calcular `FirstResponseDueAt` y `ResolutionDueAt` al crear tickets y evaluar cumplimiento al responder/resolver.
-- [ ] Implementar `SlaMonitorBackgroundService` que detecta transiciones a `AtRisk` y `Breached`, audita el cambio y dispara alertas SignalR en vivo.
-- [ ] Implementar endpoint `/api/v1/dashboard/summary` (backlog abierto, % cumplimiento SLA, tickets en riesgo/vencidos, tiempo medio de resolución, distribución por prioridad/agente) cacheado en **Redis** con invalidación por eventos.
-- [ ] Construir en Frontend: Badges visuales de cuenta regresiva de SLA en cada ticket, vista de configuración de políticas SLA y Dashboard ejecutivo/operativo con gráficos.
-- [ ] Tests unitarios exhaustivos del cálculo de SLA y tests de integración del worker y caché.
+- [x] Modelar `SlaPolicy` por organización y prioridad (con seed automático de 4 políticas en onboarding, migración `AddSlaPoliciesAndTicketSla`, Global Query Filter y pantalla `SlaPoliciesPage` editable para `Owner`/`Admin`).
+- [x] Calcular `FirstResponseDueAtUtc` y `ResolutionDueAtUtc` al crear tickets / cambiar prioridad y evaluar cumplimiento (`OnTrack`, `AtRisk`, `Breached`, `Met`) al responder/resolver.
+- [x] Implementar `SlaMonitorService` y `SlaMonitorBackgroundService` (cada 60s) que detectan transiciones a `AtRisk` y `Breached`, registran auditoría de Sistema (`ActorId = null`) y disparan alertas SignalR + notificaciones en vivo.
+- [x] Implementar endpoint `/api/v1/dashboard/summary` (backlog activo, % cumplimiento SLA, alertas `AtRisk`/`Breached`, MTTR, distribución por prioridad y carga por agente) cacheado en **Redis** (`RedisCacheService`) con invalidación automática por **Domain Events** y `DashboardInvalidated`.
+- [x] Construir en Frontend: Badges de estado SLA + vencimiento en tickets, `SlaPoliciesPage` y Dashboard operativo con gráficos de barras en `OverviewPage` traducidos a los 4 idiomas (`en`, `es`, `pt`, `zh-CN`).
+- [x] Tests unitarios del evaluador SLA (`SlaEvaluationTests`) y tests de integración (`SlaAndDashboardTests`) validando el worker, alertas y ciclo miss → hit → invalidación de caché Redis en CI.
 
 **Criterio de cierre:** Los tickets muestran indicadores SLA dinámicos, el worker dispara alertas en vivo ante vencimientos y el dashboard carga métricas cacheadas desde Redis.
 
@@ -129,3 +129,4 @@
 | 2026-12-29 | Etapa 1 | **Etapa 1 completada:** Identidad JWT + rotación de Refresh Tokens con detección de reuso, Multi-Tenancy fail-closed (EF Core Global Query Filters + migración PostgreSQL 17), RBAC (`Owner`/`Admin`/`Agent`/`Requester`), gestión de miembros y Frontend Auth/AppShell/Equipo en 4 idiomas (`en`, `es`, `pt`, `zh-CN`). CI ampliado con PostgreSQL 17 real. |
 | 2026-12-29 | Etapa 2 | **Etapa 2 completada:** Core Helpdesk (`Category`, `Ticket` `SIG-1001`, máquina de estados RBAC, `TicketComment` con aislamiento SQL de notas internas y `TicketActivity`), migración `AddCoreHelpdeskTickets`, bandeja paginada/filtrable + vista detalle en Frontend (4 idiomas) y 30 tests backend + 4 suites frontend en verde. |
 | 2026-12-30 | Etapa 3 | **Etapa 3 completada:** Colaboración en tiempo real con `HelpdeskHub` (SignalR + Redis Backplane), **Domain Event Handlers** desacoplados, **Agent Collision Detection** con `RedisTicketPresenceTracker`, centro de notificaciones persistente (`AddNotifications`) + campana y toasts en React (`@microsoft/signalr` + TanStack Query) en 4 idiomas, y CI ampliado con **PostgreSQL 17 + Redis 7 reales**. |
+| 2026-12-30 | Etapa 4 | **Etapa 4 completada:** Motor de SLA (`SlaPolicy`, evaluador `OnTrack`/`AtRisk`/`Breached`/`Met`, `SlaMonitorBackgroundService`), migración `AddSlaPoliciesAndTicketSla`, Dashboard analítico (`/api/v1/dashboard/summary`) cacheado en **Redis** con invalidación automática por Domain Events, `SlaPoliciesPage` y badges SLA en Frontend (4 idiomas). 34 tests backend + 5 suites frontend en verde. |

@@ -56,6 +56,7 @@ internal sealed class RegisterOrganizationCommandHandler(
     IOrganizationMemberRepository memberRepository,
     IRefreshTokenRepository refreshTokenRepository,
     ICategoryRepository categoryRepository,
+    ISlaPolicyRepository slaPolicyRepository,
     IPasswordHasher passwordHasher,
     ITokenProvider tokenProvider,
     IUnitOfWork unitOfWork)
@@ -108,10 +109,11 @@ internal sealed class RegisterOrganizationCommandHandler(
         memberRepository.Add(membership);
         refreshTokenRepository.Add(refreshToken);
 
-        // Seed starter categories for the new organization workspace.
+        // Seed starter categories and default SLA policies for the new organization workspace.
         categoryRepository.Add(Category.Create(organization.Id, "General Support", "#6366f1", utcNow));
         categoryRepository.Add(Category.Create(organization.Id, "Technical Incident", "#ef4444", utcNow));
         categoryRepository.Add(Category.Create(organization.Id, "Billing & Account", "#10b981", utcNow));
+        slaPolicyRepository.AddRange(SlaPolicy.CreateDefaults(organization.Id, utcNow));
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

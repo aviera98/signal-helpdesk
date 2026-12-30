@@ -1,5 +1,6 @@
 export type TicketStatus = 'Open' | 'InProgress' | 'WaitingOnCustomer' | 'Resolved' | 'Closed';
 export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Critical';
+export type SlaStatus = 'OnTrack' | 'AtRisk' | 'Breached' | 'Met';
 
 export const TICKET_STATUSES: readonly TicketStatus[] = [
   'Open',
@@ -36,6 +37,8 @@ export interface TicketListItem {
   title: string;
   status: TicketStatus;
   priority: TicketPriority;
+  slaStatus: SlaStatus;
+  resolutionDueAtUtc: string | null;
   category: TicketCategoryRef | null;
   requester: TicketUserRef;
   assignedAgent: TicketUserRef | null;
@@ -45,6 +48,7 @@ export interface TicketListItem {
 
 export interface TicketDetail extends TicketListItem {
   description: string;
+  firstResponseDueAtUtc: string | null;
   firstRespondedAtUtc: string | null;
   resolvedAtUtc: string | null;
   closedAtUtc: string | null;

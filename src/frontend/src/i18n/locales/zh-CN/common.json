@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "阶段 3 — SignalR 实时协作"
+    "badge": "阶段 4 — SLA 与运营分析"
   },
   "controls": {
     "languageLabel": "选择界面语言",
@@ -19,7 +19,7 @@
     "overview": "总览",
     "tickets": "工单管理",
     "team": "团队成员",
-    "slaSoon": "SLA 策略（阶段 4）",
+    "sla": "SLA 策略",
     "signOut": "退出登录",
     "organization": "工作空间"
   },
@@ -129,6 +129,7 @@
     "colTitle": "标题",
     "colStatus": "状态",
     "colPriority": "优先级",
+    "colSla": "SLA",
     "colAssignee": "负责人",
     "unassigned": "未分配",
     "pagination": "第 {{page}} / {{totalPages}} 页（共 {{totalCount}} 条）",
@@ -149,6 +150,7 @@
     "requesterLabel": "请求者",
     "createdAtLabel": "创建时间",
     "firstResponseLabel": "首次响应",
+    "slaDueLabel": "解决时限",
     "systemActor": "系统",
     "statuses": {
       "Open": "待处理",
@@ -163,6 +165,12 @@
       "High": "高",
       "Critical": "紧急"
     },
+    "slaStatuses": {
+      "OnTrack": "正常",
+      "AtRisk": "即将超时",
+      "Breached": "已违约",
+      "Met": "已达标"
+    },
     "activities": {
       "Created": "创建了工单",
       "StatusChanged": "更新了工单状态",
@@ -170,8 +178,39 @@
       "Assigned": "分派了处理坐席",
       "Unassigned": "取消了坐席分派",
       "CommentAdded": "发布了公开回复",
-      "InternalNoteAdded": "添加了内部备注"
+      "InternalNoteAdded": "添加了内部备注",
+      "SlaAtRisk": "将 SLA 标记为即将超时",
+      "SlaBreached": "将 SLA 标记为已违约"
     }
+  },
+  "dashboard": {
+    "cacheHit": "Redis 缓存命中",
+    "cacheFresh": "实时查询",
+    "activeBacklog": "待处理工单",
+    "totalTicketsCount": "共 {{count}} 条工单",
+    "slaCompliance": "SLA 达标率",
+    "slaMetCount": "{{count}} 条按时解决",
+    "slaAlerts": "SLA 告警",
+    "slaBreakdown": "{{atRisk}} 即将超时 · {{breached}} 已违约",
+    "mttr": "平均解决时长 (MTTR)",
+    "resolvedCount": "{{count}} 条已解决/关闭",
+    "byPriorityTitle": "按优先级分布",
+    "agentWorkloadTitle": "坐席当前负载",
+    "noAssignedTickets": "当前暂无已分配的活跃工单。"
+  },
+  "sla": {
+    "title": "SLA 服务级别策略",
+    "subtitle": "按优先级配置组织的首次响应与工单解决时限目标。",
+    "readOnlyNotice": "坐席可查看当前 SLA 策略；仅所有者与管理员可修改。",
+    "cardTitle": "优先级目标配置",
+    "cardSubtitle": "后台 SLA 监控服务每 60 秒自动巡检活跃工单并实时推送告警。",
+    "loading": "正在加载 SLA 策略...",
+    "firstResponseCol": "首次响应（分钟）",
+    "resolutionCol": "解决时限（分钟）",
+    "thresholdCol": "预警阈值（%）",
+    "saveButton": "保存 SLA 策略",
+    "saving": "保存中...",
+    "savedSuccess": "SLA 策略已成功更新。"
   },
   "realtime": {
     "status": {

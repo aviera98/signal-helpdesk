@@ -29,6 +29,8 @@ public sealed class Ticket : Entity<Guid>, ITenantEntity
         Description = description;
         Status = TicketStatus.Open;
         Priority = priority;
+        SlaStatus = SlaStatus.OnTrack;
+        SlaAtRiskThresholdPercent = 80;
         CategoryId = categoryId;
         RequesterId = requesterId;
         CreatedAtUtc = utcNow;
@@ -44,7 +46,11 @@ public sealed class Ticket : Entity<Guid>, ITenantEntity
     public Guid? CategoryId { get; private set; }
     public Guid RequesterId { get; private set; }
     public Guid? AssignedAgentId { get; private set; }
+    public SlaStatus SlaStatus { get; private set; }
+    public int SlaAtRiskThresholdPercent { get; private set; }
+    public DateTimeOffset? FirstResponseDueAtUtc { get; private set; }
     public DateTimeOffset? FirstRespondedAtUtc { get; private set; }
+    public DateTimeOffset? ResolutionDueAtUtc { get; private set; }
     public DateTimeOffset? ResolvedAtUtc { get; private set; }
     public DateTimeOffset? ClosedAtUtc { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
@@ -136,7 +142,100 @@ public sealed class Ticket : Entity<Guid>, ITenantEntity
             actorId,
             now));
 
+        EvaluateSla(now);
+
         return Result.Success();
+    }
+
+    public void ApplySlaPolicy(SlaPolicy policy)
+    {
+        SlaAtRiskThresholdPercent = policy.AtRiskThresholdPercent;
+        FirstResponseDueAtUtc = CreatedAtUtc.AddMinutes(policy.FirstResponseTargetMinutes);
+        ResolutionDueAtUtc = CreatedAtUtc.AddMinutes(policy.ResolutionTargetMinutes);
+        EvaluateSla(DateTimeOffset.UtcNow);
+    }
+
+    public (bool Changed, SlaStatus PreviousStatus, SlaStatus NewStatus) EvaluateSla(DateTimeOffset utcNow)
+    {
+        var previous = SlaStatus;
+        SlaStatus computed;
+
+        if (Status is TicketStatus.Resolved or TicketStatus.Closed)
+        {
+            var resolvedAt = ResolvedAtUtc ?? ClosedAtUtc ?? utcNow;
+            var missedResolution = ResolutionDueAtUtc.HasValue && resolvedAt > ResolutionDueAtUtc.Value;
+            var missedFirstResponse = FirstResponseDueAtUtc.HasValue &&
+                FirstRespondedAtUtc.HasValue &&
+                FirstRespondedAtUtc.Value > FirstResponseDueAtUtc.Value;
+
+            computed = missedResolution || missedFirstResponse ? SlaStatus.Breached : SlaStatus.Met;
+        }
+        else
+        {
+            var breachedFirstResponse = FirstRespondedAtUtc is null &&
+                FirstResponseDueAtUtc.HasValue &&
+                utcNow >= FirstResponseDueAtUtc.Value;
+
+            var breachedResolution = ResolutionDueAtUtc.HasValue &&
+                utcNow >= ResolutionDueAtUtc.Value;
+
+            if (breachedFirstResponse || breachedResolution)
+            {
+                computed = SlaStatus.Breached;
+            }
+            else if (IsAtRisk(utcNow))
+            {
+                computed = SlaStatus.AtRisk;
+            }
+            else
+            {
+                computed = SlaStatus.OnTrack;
+            }
+        }
+
+        if (computed == previous)
+        {
+            return (false, previous, computed);
+        }
+
+        SlaStatus = computed;
+        if (computed is SlaStatus.AtRisk or SlaStatus.Breached)
+        {
+            Raise(new TicketSlaStatusChangedDomainEvent(
+                OrganizationId,
+                Id,
+                Code,
+                previous,
+                computed,
+                utcNow));
+        }
+
+        return (true, previous, computed);
+    }
+
+    private bool IsAtRisk(DateTimeOffset utcNow)
+    {
+        var thresholdRatio = SlaAtRiskThresholdPercent / 100.0;
+
+        if (FirstRespondedAtUtc is null && FirstResponseDueAtUtc.HasValue)
+        {
+            var total = (FirstResponseDueAtUtc.Value - CreatedAtUtc).TotalSeconds;
+            if (total > 0 && (utcNow - CreatedAtUtc).TotalSeconds / total >= thresholdRatio)
+            {
+                return true;
+            }
+        }
+
+        if (ResolutionDueAtUtc.HasValue)
+        {
+            var total = (ResolutionDueAtUtc.Value - CreatedAtUtc).TotalSeconds;
+            if (total > 0 && (utcNow - CreatedAtUtc).TotalSeconds / total >= thresholdRatio)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Assign(Guid? agentUserId, Guid actorId, DateTimeOffset? utcNow = null)
