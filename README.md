@@ -1,13 +1,24 @@
 # Signal Helpdesk
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-signal--helpdesk.vercel.app-000000?logo=vercel)](https://signal-helpdesk.vercel.app/login)
 [![CI](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Version-v1.0.0-brightgreen)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Version-v1.0.0-brightgreen)](https://github.com/aviera98/signal-helpdesk/releases/tag/v1.0.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20ES%20%7C%20PT%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-blue)
 
 **Signal Helpdesk** is a production-oriented, **real-time multi-tenant SaaS Helpdesk & Incident Management platform** engineered with **ASP.NET Core 9**, **Custom Zero-Dependency CQRS + Domain Events**, **SignalR**, **PostgreSQL 17**, **Redis 7**, **OpenTelemetry**, **React 19**, and **TypeScript**.
 
 Built to go far beyond standard CRUD applications, it demonstrates practical solutions to real-world enterprise challenges: **fail-closed tenant isolation**, **granular RBAC**, **rotating refresh tokens with reuse detection**, **real-time SignalR rooms & Redis-backed Agent Collision Detection**, **asynchronous SLA monitoring**, **event-driven Redis dashboard caching**, **extensible 4-language internationalization**, **OpenTelemetry observability**, and **multi-browser Playwright E2E CI**.
+
+---
+
+## Live Production Demo
+
+- **Web App (Vercel):** https://signal-helpdesk.vercel.app/login *(includes **1-Click Demo Login** for `Owner`, `Agent`, and `Requester`)*
+- **Backend API Status (Render + Neon PostgreSQL 17):** https://signal-helpdesk-api.onrender.com/api/v1/system/status
+- **Health Check (Database Readiness):** https://signal-helpdesk-api.onrender.com/health/ready
+
+> **Try Real-Time Collaboration Live (10 seconds):** Open https://signal-helpdesk.vercel.app/login in **two browser tabs** — click **Agent** in Tab 1 and **Requester** in Tab 2, open ticket `SIG-1001`, post an **Internal Note** (hidden from Requester) and a **Public Reply** (delivered instantaneously over SignalR WebSockets!). *(Note: the API runs on Render's free tier, so the very first request after idle may take ~30–50s to wake up.)*
 
 ---
 
