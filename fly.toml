@@ -1,0 +1,31 @@
+app = "signal-helpdesk-api"
+primary_region = "gru"
+
+[build]
+  dockerfile = "src/backend/Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  PORT = "8080"
+  DemoMode__Enabled = "true"
+  SignalR__UseRedisBackplane = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/health/live"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

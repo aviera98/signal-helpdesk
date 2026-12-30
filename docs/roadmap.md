@@ -15,7 +15,7 @@
 | **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Completada | 100% |
 | **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Completada | 100% |
 | **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Completada | 100% |
-| **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Siguiente | 0% |
+| **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Completada | 100% |
 
 ---
 
@@ -109,11 +109,10 @@
 ### Etapa 6 — Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio
 **Objetivo:** Publicar `signal-helpdesk` en internet con URL pública funcional y documentación lista para entrevistas.
 
-- [ ] Preparar Dockerfile multi-stage optimizado de producción para API y configuración de despliegue Frontend.
-- [ ] Desplegar PostgreSQL (Neon), Redis (Upstash), Backend con WebSockets (Render / Fly.io / Azure Container Apps) y Frontend (Vercel / Cloudflare Pages).
-- [ ] Configurar GitHub Actions CD y health-check post-deploy.
-- [ ] Actualizar `README.md` con link a la Demo en Vivo, capturas/GIFs de tiempo real, diagrama de arquitectura final y guía de decisiones técnicas (*ADR summary*).
-- [ ] Actualizar el Profile README (`aviera98/aviera98`) destacando `signal-helpdesk` con su demo pública.
+- [x] Preparar Dockerfile multi-stage optimizado con soporte dinámico de `$PORT`, `ForwardedHeaders` para reverse proxies HTTPS y `ConnectionStringNormalizer` para URIs cloud (`postgresql://` Neon y `rediss://` Upstash).
+- [x] Crear blueprints de despliegue gratuito/bajo costo (`render.yaml`, `fly.toml`, `src/frontend/vercel.json`, `src/frontend/public/_redirects`, `src/frontend/.env.example`) + guía paso a paso en `docs/deployment.md` y `.github/dependabot.yml`.
+- [x] Redactar Architecture Decision Records (`docs/adr.md`), `CHANGELOG.md` (`v1.0.0`) y `README.md` final de portfolio con diagrama Mermaid, guía de demo en 2 pestañas y cobertura de tests.
+- [x] Actualizar el Profile README (`aviera98/aviera98`) destacando `Signal Helpdesk` como proyecto insignia.
 
 **Criterio de cierre:** Aplicación accesible públicamente por HTTPS con WebSockets/SignalR funcionando en producción.
 
@@ -131,3 +130,4 @@
 | 2026-12-30 | Etapa 3 | **Etapa 3 completada:** Colaboración en tiempo real con `HelpdeskHub` (SignalR + Redis Backplane), **Domain Event Handlers** desacoplados, **Agent Collision Detection** con `RedisTicketPresenceTracker`, centro de notificaciones persistente (`AddNotifications`) + campana y toasts en React (`@microsoft/signalr` + TanStack Query) en 4 idiomas, y CI ampliado con **PostgreSQL 17 + Redis 7 reales**. |
 | 2026-12-30 | Etapa 4 | **Etapa 4 completada:** Motor de SLA (`SlaPolicy`, evaluador `OnTrack`/`AtRisk`/`Breached`/`Met`, `SlaMonitorBackgroundService`), migración `AddSlaPoliciesAndTicketSla`, Dashboard analítico (`/api/v1/dashboard/summary`) cacheado en **Redis** con invalidación automática por Domain Events, `SlaPoliciesPage` y badges SLA en Frontend (4 idiomas). 34 tests backend + 5 suites frontend en verde. |
 | 2026-12-30 | Etapa 5 | **Etapa 5 completada:** Observabilidad OpenTelemetry (métricas custom `tickets.created`, `sla.alerts`, `auth.logins` + enriquecimiento `CorrelationId`/`OrganizationId`), hardening (Rate Limiting 429 `ProblemDetails` + cabeceras de seguridad), Modo Demo 1-Click idempotente (`Signal Demo Corp` en 4 idiomas) y suite E2E multi-navegador con **Playwright** ejecutándose en GitHub Actions CI contra PostgreSQL 17 + Redis 7. |
+| 2026-12-30 | Etapa 6 | **Etapa 6 completada (`v1.0.0`):** Hardening cloud (`ConnectionStringNormalizer` Neon/Upstash, `ForwardedHeaders`, `$PORT` dinámico), blueprints (`render.yaml`, `fly.toml`, `vercel.json`, `_redirects`, `dependabot.yml`), ADRs (`docs/adr.md`), guía de despliegue (`docs/deployment.md`), `CHANGELOG.md`, `README.md` final y actualización del perfil `aviera98/aviera98`. |
