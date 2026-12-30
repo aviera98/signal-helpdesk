@@ -13,6 +13,8 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/AuthContext';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { RealtimeToastContainer } from '@/features/notifications/RealtimeToastContainer';
 import { cn } from '@/lib/utils';
 import { STAFF_ROLES } from '@/types/auth';
 
@@ -133,6 +135,7 @@ export function AppShell() {
             </div>
 
             <div className="flex items-center gap-2">
+              <NotificationBell />
               <LanguageSwitcher />
               <ThemeToggle />
               <Button
@@ -153,6 +156,7 @@ export function AppShell() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
           <Outlet />
         </main>
+        <RealtimeToastContainer />
       </div>
     </div>
   );

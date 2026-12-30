@@ -4,4 +4,5 @@ public interface ITenantContext
 {
     Guid? OrganizationId { get; }
     bool IsResolved => OrganizationId.HasValue;
+    void SetTenant(Guid organizationId);
 }

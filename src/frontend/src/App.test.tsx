@@ -220,6 +220,27 @@ describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => 
           }),
         );
       }
+      if (url.includes('/api/v1/notifications')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [
+                {
+                  id: 'n-1',
+                  ticketId: 't-1001',
+                  type: 'TicketReplyReceived',
+                  title: 'SIG-1001',
+                  message: 'New public reply',
+                  isRead: false,
+                  createdAtUtc: new Date().toISOString(),
+                },
+              ],
+              unreadCount: 1,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }
       return Promise.resolve(new Response('{}', { status: 200 }));
     });
 
@@ -229,6 +250,7 @@ describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => 
       expect(screen.getByText('SIG-1001')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Internal Note/i })).toBeInTheDocument();
       expect(screen.getByText('Internal diagnostic note')).toBeInTheDocument();
+      expect(screen.getByTestId('unread-notifications-badge')).toHaveTextContent('1');
     });
 
     unmount();

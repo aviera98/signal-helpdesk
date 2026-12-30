@@ -12,8 +12,8 @@
 | **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | Completada | 100% |
 | **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Completada | 100% |
 | **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Completada | 100% |
-| **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Siguiente | 0% |
-| **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Pendiente | 0% |
+| **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Completada | 100% |
+| **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Siguiente | 0% |
 | **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Pendiente | 0% |
 | **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Pendiente | 0% |
 
@@ -68,13 +68,13 @@
 ### Etapa 3 — Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones)
 **Objetivo:** Transformar la aplicación en una experiencia colaborativa en vivo sin recargas manuales.
 
-- [ ] Configurar SignalR con autenticación JWT y backplane de **Redis**.
-- [ ] Implementar `HelpdeskHub` con aislamiento por grupos (`org:{orgId}:staff`, `user:{userId}`, `org:{orgId}:ticket:{ticketId}`).
-- [ ] Emitir eventos en tiempo real al crear/actualizar tickets y al publicar comentarios (filtrando notas internas solo al canal de staff de la sala).
-- [ ] Implementar **Agent Collision Detection** con Redis: presencia en vivo de agentes viendo un ticket y evento *"escribiendo..."*.
-- [ ] Modelar e implementar `Notification` persistente + entrega instantánea por SignalR (campana con badge + toasts).
-- [ ] Integrar `@microsoft/signalr` en Frontend sincronizado con la caché de **TanStack Query** + indicadores visuales de conexión y avatares de agentes activos en el ticket.
-- [ ] Tests de integración validando entrega de eventos SignalR y autorización de salas por tenant/rol.
+- [x] Configurar SignalR con autenticación JWT (`/hubs/helpdesk`) y backplane de **Redis** (`Microsoft.AspNetCore.SignalR.StackExchangeRedis`).
+- [x] Implementar `HelpdeskHub` con aislamiento por grupos (`org:{orgId}:staff`, `user:{userId}`, `org:{orgId}:ticket:{ticketId}:staff` y `:public`) y validación estricta de tenant/propiedad al unirse a salas.
+- [x] Emitir eventos en tiempo real vía **Domain Event Handlers** al crear/actualizar tickets y publicar comentarios (filtrando notas internas exclusivamente al canal de staff).
+- [x] Implementar **Agent Collision Detection** con `RedisTicketPresenceTracker`: presencia en vivo de agentes viendo un ticket y evento *"escribiendo..."* (`NotifyTyping`).
+- [x] Modelar e implementar `Notification` persistente (migración `AddNotifications` + Global Query Filter) + entrega instantánea por SignalR y REST API (`/api/v1/notifications`).
+- [x] Integrar `@microsoft/signalr` en Frontend (`RealtimeContext`) sincronizado con **TanStack Query** + `NotificationBell`, `RealtimeToastContainer` y banner de presencia en vivo en los 4 idiomas (`en`, `es`, `pt`, `zh-CN`).
+- [x] Tests de integración con 4 clientes reales `HubConnection` validando entrega de eventos SignalR, presencia en vivo, reserva de notas internas y rechazo cross-tenant (con PostgreSQL 17 + Redis 7 reales en CI).
 
 **Criterio de cierre:** Dos pestañas abiertas (Cliente y Agente, o dos Agentes) ven comentarios, cambios de estado, notificaciones y presencia en tiempo real al instante.
 
@@ -128,3 +128,4 @@
 | 2026-12-29 | Etapa 0 | **Etapa 0 completada:** Scaffolding `.NET 9` (19 tests pasando) + `React 19` (lint, typecheck, Vitest 4 idiomas + Dark/Light y build pasando), `docker-compose.yml` con Aspire OTLP y workflow `ci.yml`. |
 | 2026-12-29 | Etapa 1 | **Etapa 1 completada:** Identidad JWT + rotación de Refresh Tokens con detección de reuso, Multi-Tenancy fail-closed (EF Core Global Query Filters + migración PostgreSQL 17), RBAC (`Owner`/`Admin`/`Agent`/`Requester`), gestión de miembros y Frontend Auth/AppShell/Equipo en 4 idiomas (`en`, `es`, `pt`, `zh-CN`). CI ampliado con PostgreSQL 17 real. |
 | 2026-12-29 | Etapa 2 | **Etapa 2 completada:** Core Helpdesk (`Category`, `Ticket` `SIG-1001`, máquina de estados RBAC, `TicketComment` con aislamiento SQL de notas internas y `TicketActivity`), migración `AddCoreHelpdeskTickets`, bandeja paginada/filtrable + vista detalle en Frontend (4 idiomas) y 30 tests backend + 4 suites frontend en verde. |
+| 2026-12-30 | Etapa 3 | **Etapa 3 completada:** Colaboración en tiempo real con `HelpdeskHub` (SignalR + Redis Backplane), **Domain Event Handlers** desacoplados, **Agent Collision Detection** con `RedisTicketPresenceTracker`, centro de notificaciones persistente (`AddNotifications`) + campana y toasts en React (`@microsoft/signalr` + TanStack Query) en 4 idiomas, y CI ampliado con **PostgreSQL 17 + Redis 7 reales**. |

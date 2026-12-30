@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Stage 2 — Core Helpdesk"
+    "badge": "Stage 3 — Real-Time SignalR"
   },
   "controls": {
     "languageLabel": "Select interface language",
@@ -172,6 +172,21 @@
       "CommentAdded": "posted a public reply",
       "InternalNoteAdded": "added an internal note"
     }
+  },
+  "realtime": {
+    "status": {
+      "connected": "Live",
+      "reconnecting": "Reconnecting",
+      "disconnected": "Offline"
+    },
+    "collisionWarning": "Also viewing this ticket:",
+    "typingIndicator": "{{names}} is typing..."
+  },
+  "notifications": {
+    "bellLabel": "Open notifications",
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "empty": "You're all caught up."
   },
   "hero": {
     "eyebrow": "Real-Time Multi-Tenant SaaS Platform",

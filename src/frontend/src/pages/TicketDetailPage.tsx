@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, History, Lock, MessageSquare, Send } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Eye, History, Lock, MessageSquare, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '@/api/httpClient';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useRealtime } from '@/features/realtime/RealtimeContext';
 import { getOrganizationMembersApi } from '@/features/team/teamApi';
 import {
   addTicketCommentApi,
@@ -54,10 +55,34 @@ export function TicketDetailPage() {
   const queryClient = useQueryClient();
 
   const isStaff = user ? STAFF_ROLES.includes(user.role) : false;
+  const {
+    connectionState,
+    presenceByTicket,
+    typingByTicket,
+    joinTicketRoom,
+    leaveTicketRoom,
+    notifyTyping,
+  } = useRealtime();
+
   const [activeTab, setActiveTab] = useState<'conversation' | 'timeline'>('conversation');
   const [commentBody, setCommentBody] = useState('');
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ticketId || connectionState !== 'connected') {
+      return;
+    }
+
+    void joinTicketRoom(ticketId);
+    return () => {
+      void leaveTicketRoom(ticketId);
+    };
+  }, [ticketId, connectionState, joinTicketRoom, leaveTicketRoom]);
+
+  const liveViewers = presenceByTicket[ticketId] ?? [];
+  const otherViewers = liveViewers.filter((v) => v.userId !== user?.id);
+  const typingUsers = (typingByTicket[ticketId] ?? []).filter((u) => u.userId !== user?.id);
 
   const ticketQuery = useQuery({
     queryKey: ['ticket', ticketId],
@@ -128,6 +153,7 @@ export function TicketDetailPage() {
       }),
     onSuccess: async () => {
       setCommentBody('');
+      notifyTyping(ticketId, false);
       setActionError(null);
       await refreshTicketQueries();
     },
@@ -167,6 +193,14 @@ export function TicketDetailPage() {
       </Link>
 
       {actionError && <Alert variant="destructive">{actionError}</Alert>}
+
+      {isStaff && otherViewers.length > 0 && (
+        <Alert className="flex flex-wrap items-center gap-2 border-primary/40 bg-primary/10 text-foreground">
+          <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
+          <span className="font-medium">{t('realtime.collisionWarning')}</span>
+          <span>{otherViewers.map((v) => v.fullName).join(', ')}</span>
+        </Alert>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -280,7 +314,12 @@ export function TicketDetailPage() {
                   <textarea
                     rows={3}
                     value={commentBody}
-                    onChange={(e) => setCommentBody(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setCommentBody(next);
+                      notifyTyping(ticketId, next.trim().length > 0);
+                    }}
+                    onBlur={() => notifyTyping(ticketId, false)}
                     placeholder={
                       isStaff && isInternalNote
                         ? t('tickets.internalNotePlaceholder')
@@ -288,6 +327,14 @@ export function TicketDetailPage() {
                     }
                     className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
+
+                  {typingUsers.length > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('realtime.typingIndicator', {
+                        names: typingUsers.map((u) => u.fullName).join(', '),
+                      })}
+                    </p>
+                  )}
 
                   <div className="flex justify-end">
                     <Button

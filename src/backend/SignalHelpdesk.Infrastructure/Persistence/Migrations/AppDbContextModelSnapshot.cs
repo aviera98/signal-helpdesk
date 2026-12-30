@@ -34,6 +34,25 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("IsRead").HasColumnType("boolean");
+                    b.Property<string>("Message").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<Guid>("OrganizationId").HasColumnType("uuid");
+                    b.Property<Guid>("RecipientUserId").HasColumnType("uuid");
+                    b.Property<Guid?>("TicketId").HasColumnType("uuid");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Type").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+                    b.HasIndex("RecipientUserId");
+                    b.HasIndex("TicketId");
+                    b.HasIndex("OrganizationId", "RecipientUserId", "IsRead", "CreatedAtUtc");
+                    b.ToTable("notifications", (string)null);
+                });
+
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Organization", b =>
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
@@ -163,6 +182,13 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OrganizationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Organization", null).WithMany().HasForeignKey("OrganizationId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("SignalHelpdesk.Domain.Entities.User", null).WithMany().HasForeignKey("RecipientUserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Ticket", null).WithMany().HasForeignKey("TicketId").OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.OrganizationMember", b =>
