@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Stage 1 — Multi-Tenant SaaS"
+    "badge": "Stage 2 — Core Helpdesk"
   },
   "controls": {
     "languageLabel": "Select interface language",
@@ -17,8 +17,8 @@
   },
   "nav": {
     "overview": "Overview",
+    "tickets": "Tickets",
     "team": "Team Members",
-    "ticketsSoon": "Tickets (Stage 2)",
     "slaSoon": "SLA Policies (Stage 4)",
     "signOut": "Sign out",
     "organization": "Workspace"
@@ -86,11 +86,91 @@
     "Organization.SlugAlreadyInUse": "That workspace slug is already taken.",
     "Organization.CannotChangeOwnerRole": "The organization Owner role cannot be changed.",
     "Organization.CannotChangeOwnRole": "You cannot modify your own role.",
+    "Ticket.NotFound": "The requested ticket was not found.",
+    "Ticket.AccessDenied": "You do not have permission to access this ticket.",
+    "Ticket.InvalidStatusTransition": "This status transition is not allowed.",
+    "Ticket.InternalNotesForbidden": "Only staff members can view or post internal notes.",
+    "Ticket.AssigneeNotStaff": "Only staff members can be assigned to tickets.",
     "validation": {
       "orgNameMin": "Organization name must be at least 2 characters.",
       "fullNameMin": "Full name must be at least 2 characters.",
       "emailInvalid": "Enter a valid email address.",
-      "passwordPolicy": "Password needs 8+ chars, uppercase, lowercase, and a number."
+      "passwordPolicy": "Password needs 8+ chars, uppercase, lowercase, and a number.",
+      "ticketTitleMin": "Title must be at least 4 characters.",
+      "ticketDescMin": "Description must be at least 8 characters."
+    }
+  },
+  "tickets": {
+    "title": "Support Tickets & Incidents",
+    "subtitle": "Track, prioritize, and resolve requests isolated to your organization.",
+    "newTicket": "New ticket",
+    "cancelNew": "Cancel",
+    "createTitle": "Create support ticket",
+    "createSubtitle": "A sequential ticket code will be assigned automatically.",
+    "fieldTitle": "Subject",
+    "fieldTitlePlaceholder": "Production webhook retries failing with 502",
+    "fieldPriority": "Priority",
+    "fieldCategory": "Category",
+    "noCategory": "No category",
+    "fieldDescription": "Description",
+    "fieldDescriptionPlaceholder": "Provide steps to reproduce, impact, and relevant timestamps...",
+    "submitCreate": "Create ticket",
+    "creating": "Creating...",
+    "searchPlaceholder": "Search by code, title, or description...",
+    "filterStatus": "Filter by status",
+    "filterPriority": "Filter by priority",
+    "filterCategory": "Filter by category",
+    "allStatuses": "All statuses",
+    "allPriorities": "All priorities",
+    "allCategories": "All categories",
+    "loading": "Loading tickets...",
+    "empty": "No tickets match the current filters.",
+    "colCode": "Code",
+    "colTitle": "Subject",
+    "colStatus": "Status",
+    "colPriority": "Priority",
+    "colAssignee": "Assignee",
+    "unassigned": "Unassigned",
+    "pagination": "Page {{page}} of {{totalPages}} ({{totalCount}} total)",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "backToList": "Back to tickets",
+    "tabConversation": "Conversation",
+    "tabTimeline": "Audit Timeline",
+    "internalNoteBadge": "Internal Note",
+    "noComments": "No replies yet. Start the conversation below.",
+    "publicReplyMode": "Public Reply",
+    "internalNoteMode": "Internal Note",
+    "publicReplyPlaceholder": "Write a public reply visible to the requester...",
+    "internalNotePlaceholder": "Write an internal note visible only to staff...",
+    "postReply": "Send reply",
+    "postInternalNote": "Add internal note",
+    "detailsPanel": "Ticket Details",
+    "requesterLabel": "Requester",
+    "createdAtLabel": "Created",
+    "firstResponseLabel": "First response",
+    "systemActor": "System",
+    "statuses": {
+      "Open": "Open",
+      "InProgress": "In Progress",
+      "WaitingOnCustomer": "Waiting on Customer",
+      "Resolved": "Resolved",
+      "Closed": "Closed"
+    },
+    "priorities": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
+    },
+    "activities": {
+      "Created": "created this ticket",
+      "StatusChanged": "updated the status",
+      "PriorityChanged": "updated the priority",
+      "Assigned": "assigned an agent",
+      "Unassigned": "unassigned the ticket",
+      "CommentAdded": "posted a public reply",
+      "InternalNoteAdded": "added an internal note"
     }
   },
   "hero": {

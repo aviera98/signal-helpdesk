@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 1 — SaaS Multi-Tenant"
+    "badge": "Etapa 2 — Core Helpdesk"
   },
   "controls": {
     "languageLabel": "Selecionar idioma da interface",
@@ -17,8 +17,8 @@
   },
   "nav": {
     "overview": "Visão Geral",
+    "tickets": "Chamados",
     "team": "Equipe e Membros",
-    "ticketsSoon": "Chamados (Etapa 2)",
     "slaSoon": "Políticas de SLA (Etapa 4)",
     "signOut": "Sair",
     "organization": "Organização"
@@ -86,11 +86,91 @@
     "Organization.SlugAlreadyInUse": "Este slug de organização já está em uso.",
     "Organization.CannotChangeOwnerRole": "Não é possível alterar a função do Proprietário.",
     "Organization.CannotChangeOwnRole": "Você não pode alterar sua própria função.",
+    "Ticket.NotFound": "O chamado solicitado não foi encontrado.",
+    "Ticket.AccessDenied": "Você não tem permissão para acessar este chamado.",
+    "Ticket.InvalidStatusTransition": "Esta transição de status não é permitida.",
+    "Ticket.InternalNotesForbidden": "Apenas a equipe interna pode ver ou criar notas internas.",
+    "Ticket.AssigneeNotStaff": "Apenas membros da equipe podem ser atribuídos.",
     "validation": {
       "orgNameMin": "O nome da organização deve ter pelo menos 2 caracteres.",
       "fullNameMin": "O nome completo deve ter pelo menos 2 caracteres.",
       "emailInvalid": "Informe um e-mail válido.",
-      "passwordPolicy": "A senha exige 8+ caracteres, maiúscula, minúscula e número."
+      "passwordPolicy": "A senha exige 8+ caracteres, maiúscula, minúscula e número.",
+      "ticketTitleMin": "O assunto deve ter pelo menos 4 caracteres.",
+      "ticketDescMin": "A descrição deve ter pelo menos 8 caracteres."
+    }
+  },
+  "tickets": {
+    "title": "Chamados de Suporte e Incidentes",
+    "subtitle": "Acompanhe, priorize e resolva solicitações isoladas na sua organização.",
+    "newTicket": "Novo chamado",
+    "cancelNew": "Cancelar",
+    "createTitle": "Criar chamado de suporte",
+    "createSubtitle": "Um código sequencial será atribuído automaticamente.",
+    "fieldTitle": "Assunto",
+    "fieldTitlePlaceholder": "Erro 502 intermitente em webhooks de produção",
+    "fieldPriority": "Prioridade",
+    "fieldCategory": "Categoria",
+    "noCategory": "Sem categoria",
+    "fieldDescription": "Descrição",
+    "fieldDescriptionPlaceholder": "Descreva o impacto, contexto e passos para reproduzir...",
+    "submitCreate": "Criar chamado",
+    "creating": "Criando...",
+    "searchPlaceholder": "Buscar por código, assunto ou descrição...",
+    "filterStatus": "Filtrar por status",
+    "filterPriority": "Filtrar por prioridade",
+    "filterCategory": "Filtrar por categoria",
+    "allStatuses": "Todos os status",
+    "allPriorities": "Todas as prioridades",
+    "allCategories": "Todas as categorias",
+    "loading": "Carregando chamados...",
+    "empty": "Nenhum chamado encontrado para os filtros atuais.",
+    "colCode": "Código",
+    "colTitle": "Assunto",
+    "colStatus": "Status",
+    "colPriority": "Prioridade",
+    "colAssignee": "Responsável",
+    "unassigned": "Não atribuído",
+    "pagination": "Página {{page}} de {{totalPages}} ({{totalCount}} no total)",
+    "prevPage": "Anterior",
+    "nextPage": "Próxima",
+    "backToList": "Voltar para chamados",
+    "tabConversation": "Conversa",
+    "tabTimeline": "Histórico de Auditoria",
+    "internalNoteBadge": "Nota Interna",
+    "noComments": "Nenhuma resposta ainda. Inicie a conversa abaixo.",
+    "publicReplyMode": "Resposta Pública",
+    "internalNoteMode": "Nota Interna",
+    "publicReplyPlaceholder": "Escreva uma resposta pública visível para o solicitante...",
+    "internalNotePlaceholder": "Escreva uma nota interna visível apenas para a equipe...",
+    "postReply": "Enviar resposta",
+    "postInternalNote": "Salvar nota interna",
+    "detailsPanel": "Detalhes do Chamado",
+    "requesterLabel": "Solicitante",
+    "createdAtLabel": "Criado em",
+    "firstResponseLabel": "Primeira resposta",
+    "systemActor": "Sistema",
+    "statuses": {
+      "Open": "Aberto",
+      "InProgress": "Em Andamento",
+      "WaitingOnCustomer": "Aguardando Cliente",
+      "Resolved": "Resolvido",
+      "Closed": "Fechado"
+    },
+    "priorities": {
+      "Low": "Baixa",
+      "Medium": "Média",
+      "High": "Alta",
+      "Critical": "Crítica"
+    },
+    "activities": {
+      "Created": "criou este chamado",
+      "StatusChanged": "atualizou o status",
+      "PriorityChanged": "alterou a prioridade",
+      "Assigned": "atribuiu um agente",
+      "Unassigned": "removeu a atribuição",
+      "CommentAdded": "enviou uma resposta pública",
+      "InternalNoteAdded": "adicionou uma nota interna"
     }
   },
   "hero": {

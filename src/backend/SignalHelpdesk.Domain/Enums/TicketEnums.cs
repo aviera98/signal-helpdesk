@@ -1,0 +1,29 @@
+namespace SignalHelpdesk.Domain.Enums;
+
+public enum TicketStatus
+{
+    Open = 0,
+    InProgress = 1,
+    WaitingOnCustomer = 2,
+    Resolved = 3,
+    Closed = 4
+}
+
+public enum TicketPriority
+{
+    Low = 0,
+    Medium = 1,
+    High = 2,
+    Critical = 3
+}
+
+public enum TicketActivityType
+{
+    Created = 0,
+    StatusChanged = 1,
+    PriorityChanged = 2,
+    Assigned = 3,
+    Unassigned = 4,
+    CommentAdded = 5,
+    InternalNoteAdded = 6
+}

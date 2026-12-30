@@ -55,6 +55,7 @@ internal sealed class RegisterOrganizationCommandHandler(
     IUserRepository userRepository,
     IOrganizationMemberRepository memberRepository,
     IRefreshTokenRepository refreshTokenRepository,
+    ICategoryRepository categoryRepository,
     IPasswordHasher passwordHasher,
     ITokenProvider tokenProvider,
     IUnitOfWork unitOfWork)
@@ -106,6 +107,11 @@ internal sealed class RegisterOrganizationCommandHandler(
         userRepository.Add(user);
         memberRepository.Add(membership);
         refreshTokenRepository.Add(refreshToken);
+
+        // Seed starter categories for the new organization workspace.
+        categoryRepository.Add(Category.Create(organization.Id, "General Support", "#6366f1", utcNow));
+        categoryRepository.Add(Category.Create(organization.Id, "Technical Incident", "#ef4444", utcNow));
+        categoryRepository.Add(Category.Create(organization.Id, "Billing & Account", "#10b981", utcNow));
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

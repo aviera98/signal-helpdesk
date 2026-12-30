@@ -20,16 +20,32 @@ public sealed class AppDbContext(
     public DbSet<User> Users => Set<User>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<TicketComment> TicketComments => Set<TicketComment>();
+    public DbSet<TicketActivity> TicketActivities => Set<TicketActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-        // Fail-closed multi-tenant Global Query Filter:
-        // Any query against OrganizationMembers without a resolved tenant returns zero rows.
+        // Fail-closed multi-tenant Global Query Filters:
+        // Any query against tenant-scoped entities without a resolved tenant returns zero rows.
         modelBuilder.Entity<OrganizationMember>()
-            .HasQueryFilter(m => CurrentOrganizationId.HasValue && m.OrganizationId == CurrentOrganizationId.Value);
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
+
+        modelBuilder.Entity<Category>()
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
+
+        modelBuilder.Entity<Ticket>()
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
+
+        modelBuilder.Entity<TicketComment>()
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
+
+        modelBuilder.Entity<TicketActivity>()
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
 
         // SQLite does not support ORDER BY / range comparisons on DateTimeOffset natively;
         // apply EF Core's binary converter only when running SQLite (local fast tests).

@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "阶段 1 — 多租户 SaaS"
+    "badge": "阶段 2 — 核心工单系统"
   },
   "controls": {
     "languageLabel": "选择界面语言",
@@ -17,8 +17,8 @@
   },
   "nav": {
     "overview": "总览",
+    "tickets": "工单管理",
     "team": "团队成员",
-    "ticketsSoon": "工单管理（阶段 2）",
     "slaSoon": "SLA 策略（阶段 4）",
     "signOut": "退出登录",
     "organization": "工作空间"
@@ -86,11 +86,91 @@
     "Organization.SlugAlreadyInUse": "该组织标识已被占用。",
     "Organization.CannotChangeOwnerRole": "无法修改组织所有者的角色。",
     "Organization.CannotChangeOwnRole": "无法修改您自己的角色。",
+    "Ticket.NotFound": "未找到请求的工单。",
+    "Ticket.AccessDenied": "您无权访问此工单。",
+    "Ticket.InvalidStatusTransition": "不允许执行该工单状态流转。",
+    "Ticket.InternalNotesForbidden": "仅服务团队成员可查看或发布内部备注。",
+    "Ticket.AssigneeNotStaff": "只能将工单分配给组织服务团队成员。",
     "validation": {
       "orgNameMin": "组织名称至少需要 2 个字符。",
       "fullNameMin": "姓名至少需要 2 个字符。",
       "emailInvalid": "请输入有效的邮箱地址。",
-      "passwordPolicy": "密码需至少 8 位，包含大小写字母和数字。"
+      "passwordPolicy": "密码需至少 8 位，包含大小写字母和数字。",
+      "ticketTitleMin": "工单标题至少需要 4 个字符。",
+      "ticketDescMin": "工单描述至少需要 8 个字符。"
+    }
+  },
+  "tickets": {
+    "title": "支持工单与事件管理",
+    "subtitle": "在当前组织租户内统一追踪、分派并解决所有请求。",
+    "newTicket": "新建工单",
+    "cancelNew": "取消",
+    "createTitle": "创建支持工单",
+    "createSubtitle": "系统将自动为当前组织分配递增工单编号。",
+    "fieldTitle": "工单标题",
+    "fieldTitlePlaceholder": "生产环境 Webhook 回调间歇性返回 502 错误",
+    "fieldPriority": "优先级",
+    "fieldCategory": "分类",
+    "noCategory": "无分类",
+    "fieldDescription": "问题描述",
+    "fieldDescriptionPlaceholder": "请描述影响范围、复现步骤与关键时间点...",
+    "submitCreate": "提交工单",
+    "creating": "提交中...",
+    "searchPlaceholder": "按编号、标题或描述搜索...",
+    "filterStatus": "按状态筛选",
+    "filterPriority": "按优先级筛选",
+    "filterCategory": "按分类筛选",
+    "allStatuses": "全部状态",
+    "allPriorities": "全部优先级",
+    "allCategories": "全部分类",
+    "loading": "正在加载工单...",
+    "empty": "当前筛选条件下暂无工单。",
+    "colCode": "编号",
+    "colTitle": "标题",
+    "colStatus": "状态",
+    "colPriority": "优先级",
+    "colAssignee": "负责人",
+    "unassigned": "未分配",
+    "pagination": "第 {{page}} / {{totalPages}} 页（共 {{totalCount}} 条）",
+    "prevPage": "上一页",
+    "nextPage": "下一页",
+    "backToList": "返回工单列表",
+    "tabConversation": "沟通记录",
+    "tabTimeline": "审计时间线",
+    "internalNoteBadge": "内部备注",
+    "noComments": "暂无回复，请在下方发起沟通。",
+    "publicReplyMode": "公开回复",
+    "internalNoteMode": "内部备注",
+    "publicReplyPlaceholder": "输入对请求者可见的公开回复...",
+    "internalNotePlaceholder": "输入仅服务团队可见的内部协作备注...",
+    "postReply": "发送回复",
+    "postInternalNote": "添加内部备注",
+    "detailsPanel": "工单属性",
+    "requesterLabel": "请求者",
+    "createdAtLabel": "创建时间",
+    "firstResponseLabel": "首次响应",
+    "systemActor": "系统",
+    "statuses": {
+      "Open": "待处理",
+      "InProgress": "处理中",
+      "WaitingOnCustomer": "等待客户回复",
+      "Resolved": "已解决",
+      "Closed": "已关闭"
+    },
+    "priorities": {
+      "Low": "低",
+      "Medium": "中",
+      "High": "高",
+      "Critical": "紧急"
+    },
+    "activities": {
+      "Created": "创建了工单",
+      "StatusChanged": "更新了工单状态",
+      "PriorityChanged": "调整了优先级",
+      "Assigned": "分派了处理坐席",
+      "Unassigned": "取消了坐席分派",
+      "CommentAdded": "发布了公开回复",
+      "InternalNoteAdded": "添加了内部备注"
     }
   },
   "hero": {

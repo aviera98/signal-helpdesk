@@ -144,4 +144,142 @@ describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => 
       expect(screen.getAllByText('owner@acme.test').length).toBeGreaterThan(0);
     });
   });
+
+  it('shows Internal Note toggle on /tickets/:id for Agent but hides it for Requester', async () => {
+    const mockTicket = {
+      id: 't-1001',
+      code: 'SIG-1001',
+      title: 'Production webhook 502 error',
+      description: 'Seeing intermittent 502 responses.',
+      status: 'Open',
+      priority: 'Critical',
+      category: { id: 'cat-1', name: 'Technical Incident', colorHex: '#ef4444' },
+      requester: { id: 'u-req', fullName: 'Casey Customer', email: 'customer@acme.test' },
+      assignedAgent: null,
+      firstRespondedAtUtc: null,
+      resolvedAtUtc: null,
+      closedAtUtc: null,
+      createdAtUtc: new Date().toISOString(),
+      updatedAtUtc: new Date().toISOString(),
+    };
+
+    const agentSession: AuthResponse = {
+      accessToken: 'fake-agent-token',
+      accessTokenExpiresAtUtc: new Date(Date.now() + 60_000).toISOString(),
+      refreshToken: 'fake-refresh-token',
+      user: {
+        id: 'u-agent',
+        email: 'agent@acme.test',
+        fullName: 'Elena Agent',
+        role: 'Agent',
+        organization: { id: 'org-1', name: 'Acme Ops', slug: 'acme-ops' },
+      },
+    };
+    saveAuthSession(agentSession);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('/api/v1/auth/me')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(agentSession.user), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/tickets/t-1001/comments')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'c-1',
+                ticketId: 't-1001',
+                author: { id: 'u-agent', fullName: 'Elena Agent', email: 'agent@acme.test' },
+                body: 'Internal diagnostic note',
+                isInternal: true,
+                createdAtUtc: new Date().toISOString(),
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }
+      if (url.includes('/api/v1/tickets/t-1001')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(mockTicket), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/organization/members')) {
+        return Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    const { unmount } = renderWithRouter(['/tickets/t-1001']);
+
+    await waitFor(() => {
+      expect(screen.getByText('SIG-1001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Internal Note/i })).toBeInTheDocument();
+      expect(screen.getByText('Internal diagnostic note')).toBeInTheDocument();
+    });
+
+    unmount();
+
+    // Now test as Requester: Internal Note toggle must NOT render
+    const requesterSession: AuthResponse = {
+      ...agentSession,
+      user: {
+        ...agentSession.user,
+        id: 'u-req',
+        email: 'customer@acme.test',
+        fullName: 'Casey Customer',
+        role: 'Requester',
+      },
+    };
+    saveAuthSession(requesterSession);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('/api/v1/auth/me')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(requesterSession.user), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/tickets/t-1001/comments')) {
+        return Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/tickets/t-1001')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(mockTicket), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithRouter(['/tickets/t-1001']);
+
+    await waitFor(() => {
+      expect(screen.getByText('SIG-1001')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: /Internal Note/i })).not.toBeInTheDocument();
+  });
 });

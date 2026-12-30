@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 1 — SaaS Multi-Tenant"
+    "badge": "Etapa 2 — Core Helpdesk"
   },
   "controls": {
     "languageLabel": "Seleccionar idioma de la interfaz",
@@ -17,8 +17,8 @@
   },
   "nav": {
     "overview": "Resumen",
+    "tickets": "Tickets",
     "team": "Equipo y Miembros",
-    "ticketsSoon": "Tickets (Etapa 2)",
     "slaSoon": "Políticas SLA (Etapa 4)",
     "signOut": "Cerrar sesión",
     "organization": "Organización"
@@ -86,11 +86,91 @@
     "Organization.SlugAlreadyInUse": "Ese slug de organización ya está en uso.",
     "Organization.CannotChangeOwnerRole": "No se puede modificar el rol del Propietario.",
     "Organization.CannotChangeOwnRole": "No puedes modificar tu propio rol.",
+    "Ticket.NotFound": "No se encontró el ticket solicitado.",
+    "Ticket.AccessDenied": "No tienes permisos para acceder a este ticket.",
+    "Ticket.InvalidStatusTransition": "La transición de estado solicitada no está permitida.",
+    "Ticket.InternalNotesForbidden": "Solo el personal (Staff) puede ver o publicar notas internas.",
+    "Ticket.AssigneeNotStaff": "Solo se puede asignar un miembro del Staff.",
     "validation": {
       "orgNameMin": "El nombre de la organización debe tener al menos 2 caracteres.",
       "fullNameMin": "El nombre completo debe tener al menos 2 caracteres.",
       "emailInvalid": "Ingresa un correo electrónico válido.",
-      "passwordPolicy": "La contraseña requiere 8+ caracteres, mayúscula, minúscula y un número."
+      "passwordPolicy": "La contraseña requiere 8+ caracteres, mayúscula, minúscula y un número.",
+      "ticketTitleMin": "El asunto debe tener al menos 4 caracteres.",
+      "ticketDescMin": "La descripción debe tener al menos 8 caracteres."
+    }
+  },
+  "tickets": {
+    "title": "Tickets de Soporte e Incidentes",
+    "subtitle": "Gestiona, prioriza y resuelve solicitudes aisladas dentro de tu organización.",
+    "newTicket": "Nuevo ticket",
+    "cancelNew": "Cancelar",
+    "createTitle": "Crear ticket de soporte",
+    "createSubtitle": "Se asignará automáticamente un código secuencial único para tu organización.",
+    "fieldTitle": "Asunto",
+    "fieldTitlePlaceholder": "Falla intermitente 502 en webhooks de producción",
+    "fieldPriority": "Prioridad",
+    "fieldCategory": "Categoría",
+    "noCategory": "Sin categoría",
+    "fieldDescription": "Descripción",
+    "fieldDescriptionPlaceholder": "Detalla el problema, impacto y pasos para reproducirlo...",
+    "submitCreate": "Crear ticket",
+    "creating": "Creando...",
+    "searchPlaceholder": "Buscar por código, asunto o descripción...",
+    "filterStatus": "Filtrar por estado",
+    "filterPriority": "Filtrar por prioridad",
+    "filterCategory": "Filtrar por categoría",
+    "allStatuses": "Todos los estados",
+    "allPriorities": "Todas las prioridades",
+    "allCategories": "Todas las categorías",
+    "loading": "Cargando tickets...",
+    "empty": "No hay tickets que coincidan con los filtros actuales.",
+    "colCode": "Código",
+    "colTitle": "Asunto",
+    "colStatus": "Estado",
+    "colPriority": "Prioridad",
+    "colAssignee": "Asignado",
+    "unassigned": "Sin asignar",
+    "pagination": "Página {{page}} de {{totalPages}} ({{totalCount}} en total)",
+    "prevPage": "Anterior",
+    "nextPage": "Siguiente",
+    "backToList": "Volver a tickets",
+    "tabConversation": "Conversación",
+    "tabTimeline": "Historial de Auditoría",
+    "internalNoteBadge": "Nota Interna",
+    "noComments": "Aún no hay respuestas. Inicia la conversación abajo.",
+    "publicReplyMode": "Respuesta Pública",
+    "internalNoteMode": "Nota Interna",
+    "publicReplyPlaceholder": "Escribe una respuesta pública visible para el solicitante...",
+    "internalNotePlaceholder": "Escribe una nota interna visible solo para el equipo...",
+    "postReply": "Enviar respuesta",
+    "postInternalNote": "Guardar nota interna",
+    "detailsPanel": "Detalles del Ticket",
+    "requesterLabel": "Solicitante",
+    "createdAtLabel": "Creado",
+    "firstResponseLabel": "Primera respuesta",
+    "systemActor": "Sistema",
+    "statuses": {
+      "Open": "Abierto",
+      "InProgress": "En Progreso",
+      "WaitingOnCustomer": "Esperando al Cliente",
+      "Resolved": "Resuelto",
+      "Closed": "Cerrado"
+    },
+    "priorities": {
+      "Low": "Baja",
+      "Medium": "Media",
+      "High": "Alta",
+      "Critical": "Crítica"
+    },
+    "activities": {
+      "Created": "creó este ticket",
+      "StatusChanged": "actualizó el estado",
+      "PriorityChanged": "cambió la prioridad",
+      "Assigned": "asignó un agente",
+      "Unassigned": "quitó la asignación",
+      "CommentAdded": "publicó una respuesta",
+      "InternalNoteAdded": "agregó una nota interna"
     }
   },
   "hero": {
