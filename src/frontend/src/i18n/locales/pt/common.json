@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "name": "Signal Helpdesk",
+    "badge": "Etapa 0 — Arquitetura Pronta"
+  },
+  "controls": {
+    "languageLabel": "Selecionar idioma da interface",
+    "toggleTheme": "Alternar tema de cores",
+    "themeLight": "Claro",
+    "themeDark": "Escuro"
+  },
+  "hero": {
+    "eyebrow": "Plataforma SaaS Multi-Tenant em Tempo Real",
+    "title": "Operações colaborativas de suporte e incidentes prontas para escalar",
+    "subtitle": "Desenvolvido com ASP.NET Core 9, CQRS próprio, SignalR, PostgreSQL 17, Redis 7 e React 19 com suporte multilíngue extensível."
+  },
+  "pillars": {
+    "tenancy": {
+      "title": "Multi-Tenancy Estrito e RBAC",
+      "description": "Isolamento de dados por organização via Global Query Filters no EF Core e permissões por função para Owners, Admins, Agents e Requesters."
+    },
+    "realtime": {
+      "title": "Colaboração ao Vivo com SignalR",
+      "description": "Salas de chamados instantâneas, notas internas da equipe, notificações em tempo real e detecção de colisão de agentes com Redis."
+    },
+    "sla": {
+      "title": "Motor Automatizado de SLA",
+      "description": "Workers em segundo plano monitoram metas de resposta e resolução, emitindo alertas de Em Risco e Violado em tempo real."
+    },
+    "observability": {
+      "title": "CQRS e OpenTelemetry",
+      "description": "Pipeline CQRS puro sem dependências externas com decoradores de validação e telemetria integrada ao .NET Aspire Dashboard."
+    }
+  },
+  "statusCard": {
+    "title": "Conexão com a API Backend",
+    "description": "Verifica conectividade e negociação de Accept-Language em /api/v1/system/status.",
+    "checking": "Verificando status da API...",
+    "connected": "Conectado",
+    "offline": "API indisponível (inicie o backend ou Docker Compose)",
+    "activeLocale": "Idioma negociado na API",
+    "pattern": "Padrão de Arquitetura",
+    "retry": "Tentar novamente"
+  }
+}
