@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "阶段 2 — 核心工单系统"
+    "badge": "阶段 3 — SignalR 实时协作"
   },
   "controls": {
     "languageLabel": "选择界面语言",
@@ -172,6 +172,21 @@
       "CommentAdded": "发布了公开回复",
       "InternalNoteAdded": "添加了内部备注"
     }
+  },
+  "realtime": {
+    "status": {
+      "connected": "实时在线",
+      "reconnecting": "重新连接中",
+      "disconnected": "离线"
+    },
+    "collisionWarning": "正在同时查看此工单的坐席：",
+    "typingIndicator": "{{names}} 正在输入..."
+  },
+  "notifications": {
+    "bellLabel": "打开通知中心",
+    "title": "实时通知",
+    "markAllRead": "全部标记为已读",
+    "empty": "暂无未读通知。"
   },
   "hero": {
     "eyebrow": "实时多租户 SaaS 服务台平台",

@@ -24,6 +24,7 @@ public sealed class AppDbContext(
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
     public DbSet<TicketActivity> TicketActivities => Set<TicketActivity>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +46,9 @@ public sealed class AppDbContext(
             .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
 
         modelBuilder.Entity<TicketActivity>()
+            .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
+
+        modelBuilder.Entity<Notification>()
             .HasQueryFilter(e => CurrentOrganizationId.HasValue && e.OrganizationId == CurrentOrganizationId.Value);
 
         // SQLite does not support ORDER BY / range comparisons on DateTimeOffset natively;

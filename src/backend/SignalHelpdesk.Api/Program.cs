@@ -8,6 +8,8 @@ using SignalHelpdesk.Application;
 using SignalHelpdesk.Domain.Localization;
 using SignalHelpdesk.Infrastructure;
 using SignalHelpdesk.Infrastructure.Persistence;
+using SignalHelpdesk.Infrastructure.Realtime;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,7 +55,22 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
-builder.Services.AddSignalR();
+var signalRBuilder = builder.Services.AddSignalR(options =>
+{
+    options.EnableDetailedErrors =
+        builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing");
+});
+if (builder.Configuration.GetValue<bool>("SignalR:UseRedisBackplane"))
+{
+    var redisConn = builder.Configuration.GetConnectionString("Redis");
+    if (!string.IsNullOrWhiteSpace(redisConn))
+    {
+        signalRBuilder.AddStackExchangeRedis(redisConn, options =>
+        {
+            options.Configuration.ChannelPrefix = RedisChannel.Literal("signal-helpdesk");
+        });
+    }
+}
 builder.Services.AddOpenApi();
 
 builder.Services
@@ -84,6 +101,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.MapHub<HelpdeskHub>("/hubs/helpdesk");
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {

@@ -11,6 +11,7 @@ using OpenTelemetry.Trace;
 using SignalHelpdesk.Application.Abstractions.Localization;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
+using SignalHelpdesk.Application.Abstractions.Realtime;
 using SignalHelpdesk.Application.Abstractions.Security;
 using SignalHelpdesk.Application.Abstractions.Tenancy;
 using SignalHelpdesk.Application.Behaviors;
@@ -18,8 +19,10 @@ using SignalHelpdesk.Infrastructure.Localization;
 using SignalHelpdesk.Infrastructure.Messaging;
 using SignalHelpdesk.Infrastructure.Persistence;
 using SignalHelpdesk.Infrastructure.Persistence.Repositories;
+using SignalHelpdesk.Infrastructure.Realtime;
 using SignalHelpdesk.Infrastructure.Security;
 using SignalHelpdesk.Infrastructure.Tenancy;
+using StackExchange.Redis;
 
 namespace SignalHelpdesk.Infrastructure;
 
@@ -55,6 +58,19 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        services.AddScoped<IHelpdeskRealtimeNotifier, SignalRHelpdeskRealtimeNotifier>();
+
+        var useRedis = configuration.GetValue<bool>("SignalR:UseRedisBackplane");
+        if (useRedis && !string.IsNullOrWhiteSpace(redisConnection))
+        {
+            services.AddSingleton<IConnectionMultiplexer>(_ =>
+                ConnectionMultiplexer.Connect(redisConnection));
+        }
+
+        services.AddSingleton<ITicketPresenceTracker>(sp =>
+            new RedisTicketPresenceTracker(sp.GetService<IConnectionMultiplexer>()));
 
         services.AddStackExchangeRedisCache(options =>
         {

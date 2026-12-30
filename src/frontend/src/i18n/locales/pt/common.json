@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 2 — Core Helpdesk"
+    "badge": "Etapa 3 — Tempo Real SignalR"
   },
   "controls": {
     "languageLabel": "Selecionar idioma da interface",
@@ -172,6 +172,21 @@
       "CommentAdded": "enviou uma resposta pública",
       "InternalNoteAdded": "adicionou uma nota interna"
     }
+  },
+  "realtime": {
+    "status": {
+      "connected": "Ao vivo",
+      "reconnecting": "Reconectando",
+      "disconnected": "Offline"
+    },
+    "collisionWarning": "Também visualizando este chamado:",
+    "typingIndicator": "{{names}} está digitando..."
+  },
+  "notifications": {
+    "bellLabel": "Abrir notificações",
+    "title": "Notificações",
+    "markAllRead": "Marcar todas lidas",
+    "empty": "Nenhuma notificação pendente."
   },
   "hero": {
     "eyebrow": "Plataforma SaaS Multi-Tenant em Tempo Real",

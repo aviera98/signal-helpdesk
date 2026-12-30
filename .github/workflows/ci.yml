@@ -24,6 +24,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,9 +48,10 @@ jobs:
       - name: Build solution
         run: dotnet build SignalHelpdesk.sln --configuration Release --no-restore
 
-      - name: Run Unit & Integration Tests (with PostgreSQL 17)
+      - name: Run Unit & Integration Tests (with PostgreSQL 17 & Redis 7)
         env:
           TEST_POSTGRES_CONNECTION: Host=localhost;Port=5432;Database=signal_helpdesk_test;Username=postgres;Password=postgres_ci_password
+          TEST_REDIS_CONNECTION: localhost:6379,abortConnect=false
         run: dotnet test SignalHelpdesk.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
 
   frontend:
