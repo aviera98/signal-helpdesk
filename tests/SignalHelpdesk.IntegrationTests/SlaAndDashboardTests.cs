@@ -70,12 +70,22 @@ public sealed class SlaAndDashboardTests(CustomWebApplicationFactory factory)
         {
             policies = new[]
             {
-                new { priority = "Critical", firstResponseTargetMinutes = 10, resolutionTargetMinutes = 60, atRiskThresholdPercent = 70 }
+                new { priority = "Critical", firstResponseTargetMinutes = 10, resolutionTargetMinutes = 60, atRiskThresholdPercent = 70 },
+                new { priority = "Low", firstResponseTargetMinutes = 1, resolutionTargetMinutes = 60, atRiskThresholdPercent = 85 }
             }
         };
 
         (await agentClient.PutAsJsonAsync("/api/v1/sla-policies", updateBody)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await ownerClient.PutAsJsonAsync("/api/v1/sla-policies", updateBody)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var invalidBody = new
+        {
+            policies = new[]
+            {
+                new { priority = "Low", firstResponseTargetMinutes = 0, resolutionTargetMinutes = 60, atRiskThresholdPercent = 85 }
+            }
+        };
+        (await ownerClient.PutAsJsonAsync("/api/v1/sla-policies", invalidBody)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         // 3. Create Critical ticket -> inherits updated 10m / 60m SLA targets
         var ticket = (await (await ownerClient.PostAsJsonAsync(

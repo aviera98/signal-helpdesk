@@ -109,7 +109,7 @@ public sealed class HelpdeskHub(
         }
     }
 
-    public async Task NotifyTyping(Guid ticketId, bool isTyping)
+    public async Task NotifyTyping(Guid ticketId, bool isTyping, bool isInternal = false)
     {
         var (userId, orgId, role, fullName) = ExtractIdentity();
         if (!userId.HasValue || !orgId.HasValue)
@@ -123,6 +123,10 @@ public sealed class HelpdeskHub(
         {
             await Clients.OthersInGroup(HelpdeskHubGroups.TicketStaff(orgId.Value, ticketId))
                 .UserTyping(payload);
+
+            // Show live typing indicator to Requesters only for Public Replies; never leak Internal Note typing.
+            await Clients.Group(HelpdeskHubGroups.TicketPublic(orgId.Value, ticketId))
+                .UserTyping(isInternal ? payload with { IsTyping = false } : payload);
         }
         else
         {

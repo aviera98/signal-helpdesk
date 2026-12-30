@@ -46,7 +46,7 @@ interface RealtimeContextValue {
   dismissToast: (id: string) => void;
   joinTicketRoom: (ticketId: string) => Promise<void>;
   leaveTicketRoom: (ticketId: string) => Promise<void>;
-  notifyTyping: (ticketId: string, isTyping: boolean) => void;
+  notifyTyping: (ticketId: string, isTyping: boolean, isInternal?: boolean) => void;
 }
 
 const RealtimeContext = createContext<RealtimeContextValue>({
@@ -125,6 +125,16 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ['ticket-comments', payload.ticketId] });
       void queryClient.invalidateQueries({ queryKey: ['ticket', payload.ticketId] });
       void queryClient.invalidateQueries({ queryKey: ['ticket-activities', payload.ticketId] });
+      setTypingByTicket((prev) => {
+        const existing = prev[payload.ticketId];
+        if (!existing?.length) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [payload.ticketId]: existing.filter((u) => u.userId !== payload.authorId),
+        };
+      });
     });
 
     connection.on('NotificationReceived', (notification: NotificationItem) => {
@@ -213,12 +223,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const notifyTyping = useCallback((ticketId: string, isTyping: boolean) => {
+  const notifyTyping = useCallback((ticketId: string, isTyping: boolean, isInternal = false) => {
     const conn = connectionRef.current;
     if (!conn || conn.state !== HubConnectionState.Connected) {
       return;
     }
-    void conn.invoke('NotifyTyping', ticketId, isTyping).catch(() => undefined);
+    void conn.invoke('NotifyTyping', ticketId, isTyping, isInternal).catch(() => undefined);
   }, []);
 
   const value = useMemo<RealtimeContextValue>(

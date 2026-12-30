@@ -103,6 +103,8 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
         var ownerComments = new ConcurrentBag<TicketCommentRealtimePayload>();
         var reqComments = new ConcurrentBag<TicketCommentRealtimePayload>();
         var reqNotificationTcs = new TaskCompletionSource<NotificationDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reqTypingTrueTcs = new TaskCompletionSource<TicketTypingPayload>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reqTypingFalseTcs = new TaskCompletionSource<TicketTypingPayload>(TaskCreationOptions.RunContinuationsAsynchronously);
         var ownerInternalNoteTcs = new TaskCompletionSource<TicketCommentRealtimePayload>(TaskCreationOptions.RunContinuationsAsynchronously);
         var reqPublicReplyTcs = new TaskCompletionSource<TicketCommentRealtimePayload>(TaskCreationOptions.RunContinuationsAsynchronously);
         var presenceTwoViewersTcs = new TaskCompletionSource<TicketPresenceUpdatedPayload>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -143,6 +145,18 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
             reqNotificationTcs.TrySetResult(notification);
         });
 
+        reqConn.On<TicketTypingPayload>("UserTyping", payload =>
+        {
+            if (payload.IsTyping)
+            {
+                reqTypingTrueTcs.TrySetResult(payload);
+            }
+            else if (reqTypingTrueTcs.Task.IsCompleted)
+            {
+                reqTypingFalseTcs.TrySetResult(payload);
+            }
+        });
+
         await Task.WhenAll(ownerConn.StartAsync(), agentConn.StartAsync(), reqConn.StartAsync(), orgBConn.StartAsync());
 
         // 4. Cross-tenant room join MUST fail with HubException
@@ -156,6 +170,16 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
 
         var twoViewers = await presenceTwoViewersTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
         twoViewers.Viewers.Select(v => v.FullName).Should().BeEquivalentTo(["Alice Owner", "Elena Agent"]);
+
+        // 5b. Agent typing Public Reply is shown to Requester; switching to Internal Note hides typing from Requester
+        await agentConn.InvokeAsync("NotifyTyping", ticket.Id, true, false);
+        var typingVisible = await reqTypingTrueTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        typingVisible.FullName.Should().Be("Elena Agent");
+        typingVisible.IsTyping.Should().BeTrue();
+
+        await agentConn.InvokeAsync("NotifyTyping", ticket.Id, true, true);
+        var typingHidden = await reqTypingFalseTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        typingHidden.IsTyping.Should().BeFalse();
 
         // 6. Agent posts Internal Note -> Owner receives it in real time; Requester MUST NOT receive it
         (await agentClient.PostAsJsonAsync(

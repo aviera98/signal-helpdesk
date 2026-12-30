@@ -98,6 +98,10 @@
     "Ticket.InvalidStatusTransition": "La transición de estado solicitada no está permitida.",
     "Ticket.InternalNotesForbidden": "Solo el personal (Staff) puede ver o publicar notas internas.",
     "Ticket.AssigneeNotStaff": "Solo se puede asignar un miembro del Staff.",
+    "Sla.PoliciesRequired": "Se requiere al menos una política SLA.",
+    "Sla.FirstResponseRangeInvalid": "El tiempo de primera respuesta debe estar entre 1 y 10.080 minutos.",
+    "Sla.ResolutionRangeInvalid": "El tiempo de resolución debe ser mayor o igual a la primera respuesta (máximo 43.200 minutos).",
+    "Sla.ThresholdRangeInvalid": "El umbral de alerta en riesgo debe estar entre 50% y 95%.",
     "validation": {
       "orgNameMin": "El nombre de la organización debe tener al menos 2 caracteres.",
       "fullNameMin": "El nombre completo debe tener al menos 2 caracteres.",
