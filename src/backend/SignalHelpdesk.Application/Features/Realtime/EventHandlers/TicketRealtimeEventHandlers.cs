@@ -176,6 +176,7 @@ internal sealed class TicketAssignedRealtimeEventHandler(
 
 internal sealed class TicketCommentAddedRealtimeEventHandler(
     ITicketRepository ticketRepository,
+    IOrganizationMemberRepository memberRepository,
     INotificationRepository notificationRepository,
     IUnitOfWork unitOfWork,
     IHelpdeskRealtimeNotifier realtimeNotifier)
@@ -208,21 +209,36 @@ internal sealed class TicketCommentAddedRealtimeEventHandler(
             return;
         }
 
-        Guid? recipientId = null;
+        var recipientIds = new List<Guid>();
         if (domainEvent.AuthorId != ticket.RequesterId)
         {
-            recipientId = ticket.RequesterId;
+            recipientIds.Add(ticket.RequesterId);
         }
         else if (ticket.AssignedAgentId.HasValue && ticket.AssignedAgentId.Value != domainEvent.AuthorId)
         {
-            recipientId = ticket.AssignedAgentId.Value;
+            recipientIds.Add(ticket.AssignedAgentId.Value);
+        }
+        else
+        {
+            var staffMembers = (await memberRepository.GetAllForCurrentTenantAsync(cancellationToken))
+                .Where(m =>
+                    SystemRoles.Staff.Contains(m.Role, StringComparer.Ordinal) &&
+                    m.UserId != domainEvent.AuthorId);
+
+            recipientIds.AddRange(staffMembers.Select(m => m.UserId));
         }
 
-        if (recipientId.HasValue)
+        if (recipientIds.Count == 0)
+        {
+            return;
+        }
+
+        var createdNotifications = new List<Notification>(recipientIds.Count);
+        foreach (var recipientId in recipientIds.Distinct())
         {
             var notification = Notification.Create(
                 domainEvent.OrganizationId,
-                recipientId.Value,
+                recipientId,
                 ticket.Id,
                 "TicketReplyReceived",
                 ticket.Code,
@@ -230,10 +246,15 @@ internal sealed class TicketCommentAddedRealtimeEventHandler(
                 domainEvent.OccurredOnUtc);
 
             notificationRepository.Add(notification);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            createdNotifications.Add(notification);
+        }
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        foreach (var notification in createdNotifications)
+        {
             await realtimeNotifier.NotifyUserAsync(
-                recipientId.Value,
+                notification.RecipientUserId,
                 NotificationDto.FromEntity(notification),
                 cancellationToken);
         }

@@ -234,6 +234,7 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
 
         await using var agentConn = CreateHubConnection(agentAuth.AccessToken);
         var agentNotifTcs = new TaskCompletionSource<NotificationDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var agentReplyNotifTcs = new TaskCompletionSource<NotificationDto>(TaskCreationOptions.RunContinuationsAsynchronously);
         var dashboardInvalidatedTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         agentConn.On<NotificationDto>("NotificationReceived", notification =>
@@ -241,6 +242,10 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
             if (notification.Type == "TicketCreated")
             {
                 agentNotifTcs.TrySetResult(notification);
+            }
+            else if (notification.Type == "TicketReplyReceived")
+            {
+                agentReplyNotifTcs.TrySetResult(notification);
             }
         });
         agentConn.On("DashboardInvalidated", () =>
@@ -250,7 +255,7 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
 
         await agentConn.StartAsync();
 
-        // Requester creates a Critical ticket
+        // Requester creates a Critical ticket (unassigned)
         var createdResp = await reqClient.PostAsJsonAsync(
             "/api/v1/tickets",
             new { title = "Checkout API returning 500", description = "All production checkout requests fail.", priority = "Critical" });
@@ -266,10 +271,21 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
 
         (await dashboardInvalidatedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).Should().BeTrue();
 
-        // Persisted notification is visible in Agent's notification bell endpoint
+        // Requester posts a public comment on the unassigned ticket -> staff (Agent) receives TicketReplyReceived
+        var commentResp = await reqClient.PostAsJsonAsync(
+            $"/api/v1/tickets/{createdTicket.Id}/comments",
+            new { body = "Any update on this checkout outage?", isInternal = false });
+        commentResp.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var replyNotif = await agentReplyNotifTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        replyNotif.Type.Should().Be("TicketReplyReceived");
+        replyNotif.TicketId.Should().Be(createdTicket.Id);
+
+        // Persisted notifications are visible in Agent's notification bell endpoint
         var persistedNotifs = await agentClient.GetFromJsonAsync<NotificationsListResponse>("/api/v1/notifications");
-        persistedNotifs!.UnreadCount.Should().Be(1);
-        persistedNotifs.Items.Should().ContainSingle(n => n.Type == "TicketCreated" && n.TicketId == createdTicket.Id);
+        persistedNotifs!.UnreadCount.Should().Be(2);
+        persistedNotifs.Items.Should().Contain(n => n.Type == "TicketCreated" && n.TicketId == createdTicket.Id);
+        persistedNotifs.Items.Should().Contain(n => n.Type == "TicketReplyReceived" && n.TicketId == createdTicket.Id);
 
         // Dashboard summary cache was invalidated and priority chart reflects the new Critical ticket
         var updatedSummary = await agentClient.GetFromJsonAsync<DashboardSummaryDto>("/api/v1/dashboard/summary");
