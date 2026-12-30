@@ -92,11 +92,17 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       .build();
 
     connection.onreconnecting(() => setConnectionState('reconnecting'));
-    connection.onreconnected(() => setConnectionState('connected'));
+    connection.onreconnected(() => {
+      setConnectionState('connected');
+      void queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    });
     connection.onclose(() => setConnectionState('disconnected'));
 
     connection.on('TicketCreated', () => {
       void queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     });
 
     connection.on('DashboardInvalidated', () => {
@@ -112,6 +118,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ['tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['ticket', payload.ticketId] });
       void queryClient.invalidateQueries({ queryKey: ['ticket-activities', payload.ticketId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     });
 
     connection.on('TicketCommentAdded', (payload: TicketCommentRealtimePayload) => {

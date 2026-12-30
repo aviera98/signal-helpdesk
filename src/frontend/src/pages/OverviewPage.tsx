@@ -27,6 +27,7 @@ export function OverviewPage() {
     queryKey: ['dashboard-summary', user?.organization.id],
     queryFn: getDashboardSummaryApi,
     enabled: isStaff,
+    refetchOnMount: 'always',
   });
 
   if (!user) {

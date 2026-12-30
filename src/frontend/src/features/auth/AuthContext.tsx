@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { useQueryClient } from '@tanstack/react-query';
 import {
   createContext,
   type ReactNode,
@@ -38,6 +39,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthenticatedUser | null>(() => loadAuthSession()?.user ?? null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(loadAuthSession()));
 
@@ -79,25 +81,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (payload: LoginPayload) => {
     const authResponse = await loginApi(payload);
+    queryClient.clear();
     saveAuthSession(authResponse);
     setUser(authResponse.user);
-  }, []);
+  }, [queryClient]);
 
   const demoLogin = useCallback(async (role: 'Owner' | 'Agent' | 'Requester') => {
     const authResponse = await demoLoginApi(role);
+    queryClient.clear();
     saveAuthSession(authResponse);
     setUser(authResponse.user);
-  }, []);
+  }, [queryClient]);
 
   const registerOrganization = useCallback(async (payload: RegisterOrganizationPayload) => {
     const authResponse = await registerOrganizationApi(payload);
+    queryClient.clear();
     saveAuthSession(authResponse);
     setUser(authResponse.user);
-  }, []);
+  }, [queryClient]);
 
   const logout = useCallback(async () => {
     const session = loadAuthSession();
     clearAuthSession();
+    queryClient.clear();
     setUser(null);
     if (session?.refreshToken) {
       try {
@@ -106,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Ignore network errors during sign out
       }
     }
-  }, []);
+  }, [queryClient]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

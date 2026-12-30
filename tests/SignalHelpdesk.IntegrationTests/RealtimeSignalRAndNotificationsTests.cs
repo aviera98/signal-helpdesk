@@ -12,6 +12,7 @@ using SignalHelpdesk.Application.Abstractions.Realtime;
 using SignalHelpdesk.Application.Features.Auth.Common;
 using SignalHelpdesk.Application.Features.Auth.Login;
 using SignalHelpdesk.Application.Features.Auth.RegisterOrganization;
+using SignalHelpdesk.Application.Features.Dashboard;
 using SignalHelpdesk.Application.Features.Notifications;
 using SignalHelpdesk.Application.Features.Organizations.CreateMember;
 using SignalHelpdesk.Application.Features.Tickets.Common;
@@ -195,5 +196,85 @@ public sealed class RealtimeSignalRAndNotificationsTests(CustomWebApplicationFac
 
         var afterReadAll = await reqClient.GetFromJsonAsync<NotificationsListResponse>("/api/v1/notifications");
         afterReadAll!.UnreadCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task RequesterCreatesTicket_ShouldNotifyStaffViaSignalR_PersistNotifications_AndInvalidateDashboardSummary()
+    {
+        using var anon = factory.CreateClient();
+
+        var ownerAuth = (await (await anon.PostAsJsonAsync(
+            "/api/v1/auth/register-organization",
+            new RegisterOrganizationCommand("Notif Org", UniqueSlug("ntf"), "Owner One", UniqueEmail("ntf-owner"), "SecurePass123")))
+            .Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        using var ownerClient = CreateAuthClient(ownerAuth.AccessToken);
+
+        var agentEmail = UniqueEmail("ntf-agent");
+        await ownerClient.PostAsJsonAsync(
+            "/api/v1/organization/members",
+            new CreateOrganizationMemberCommand("Agent One", agentEmail, "SecurePass123", SystemRoles.Agent));
+
+        var reqEmail = UniqueEmail("ntf-req");
+        await ownerClient.PostAsJsonAsync(
+            "/api/v1/organization/members",
+            new CreateOrganizationMemberCommand("Requester One", reqEmail, "SecurePass123", SystemRoles.Requester));
+
+        var agentAuth = (await (await anon.PostAsJsonAsync("/api/v1/auth/login", new LoginCommand(agentEmail, "SecurePass123")))
+            .Content.ReadFromJsonAsync<AuthResponse>())!;
+        var reqAuth = (await (await anon.PostAsJsonAsync("/api/v1/auth/login", new LoginCommand(reqEmail, "SecurePass123")))
+            .Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        using var agentClient = CreateAuthClient(agentAuth.AccessToken);
+        using var reqClient = CreateAuthClient(reqAuth.AccessToken);
+
+        // Warm dashboard cache while org has 0 tickets
+        var initialSummary = await agentClient.GetFromJsonAsync<DashboardSummaryDto>("/api/v1/dashboard/summary");
+        initialSummary!.TotalTickets.Should().Be(0);
+
+        await using var agentConn = CreateHubConnection(agentAuth.AccessToken);
+        var agentNotifTcs = new TaskCompletionSource<NotificationDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var dashboardInvalidatedTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        agentConn.On<NotificationDto>("NotificationReceived", notification =>
+        {
+            if (notification.Type == "TicketCreated")
+            {
+                agentNotifTcs.TrySetResult(notification);
+            }
+        });
+        agentConn.On("DashboardInvalidated", () =>
+        {
+            dashboardInvalidatedTcs.TrySetResult(true);
+        });
+
+        await agentConn.StartAsync();
+
+        // Requester creates a Critical ticket
+        var createdResp = await reqClient.PostAsJsonAsync(
+            "/api/v1/tickets",
+            new { title = "Checkout API returning 500", description = "All production checkout requests fail.", priority = "Critical" });
+        createdResp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var createdTicket = (await createdResp.Content.ReadFromJsonAsync<TicketDetailDto>(JsonOptions))!;
+
+        // Agent receives real-time TicketCreated notification + DashboardInvalidated signal
+        var notif = await agentNotifTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        notif.Type.Should().Be("TicketCreated");
+        notif.TicketId.Should().Be(createdTicket.Id);
+        notif.Title.Should().Contain(createdTicket.Code);
+        notif.Message.Should().Be("Checkout API returning 500");
+
+        (await dashboardInvalidatedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).Should().BeTrue();
+
+        // Persisted notification is visible in Agent's notification bell endpoint
+        var persistedNotifs = await agentClient.GetFromJsonAsync<NotificationsListResponse>("/api/v1/notifications");
+        persistedNotifs!.UnreadCount.Should().Be(1);
+        persistedNotifs.Items.Should().ContainSingle(n => n.Type == "TicketCreated" && n.TicketId == createdTicket.Id);
+
+        // Dashboard summary cache was invalidated and priority chart reflects the new Critical ticket
+        var updatedSummary = await agentClient.GetFromJsonAsync<DashboardSummaryDto>("/api/v1/dashboard/summary");
+        updatedSummary!.ServedFromCache.Should().BeFalse();
+        updatedSummary.TotalTickets.Should().Be(1);
+        updatedSummary.ByPriority.Should().ContainSingle(p => p.Priority == "Critical" && p.Count == 1);
     }
 }
