@@ -24,7 +24,7 @@ public sealed class SlaEvaluationTests
             null,
             Guid.NewGuid(),
             createdAt);
-        ticket.ApplySlaPolicy(policy);
+        ticket.ApplySlaPolicy(policy, createdAt);
         ticket.ClearDomainEvents();
 
         // At +10 min (50% of 20 min first response target) -> still OnTrack
@@ -64,7 +64,7 @@ public sealed class SlaEvaluationTests
             null,
             Guid.NewGuid(),
             createdAt);
-        ticket.ApplySlaPolicy(policy);
+        ticket.ApplySlaPolicy(policy, createdAt);
 
         ticket.RecordPublicReply(authorIsStaff: true, staffId, createdAt.AddMinutes(15));
         ticket.ChangeStatus(TicketStatus.Resolved, staffId, isStaff: true, createdAt.AddMinutes(90)).IsSuccess.Should().BeTrue();

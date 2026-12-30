@@ -147,12 +147,12 @@ public sealed class Ticket : Entity<Guid>, ITenantEntity
         return Result.Success();
     }
 
-    public void ApplySlaPolicy(SlaPolicy policy)
+    public void ApplySlaPolicy(SlaPolicy policy, DateTimeOffset? utcNow = null)
     {
         SlaAtRiskThresholdPercent = policy.AtRiskThresholdPercent;
         FirstResponseDueAtUtc = CreatedAtUtc.AddMinutes(policy.FirstResponseTargetMinutes);
         ResolutionDueAtUtc = CreatedAtUtc.AddMinutes(policy.ResolutionTargetMinutes);
-        EvaluateSla(DateTimeOffset.UtcNow);
+        EvaluateSla(utcNow ?? DateTimeOffset.UtcNow);
     }
 
     public (bool Changed, SlaStatus PreviousStatus, SlaStatus NewStatus) EvaluateSla(DateTimeOffset utcNow)

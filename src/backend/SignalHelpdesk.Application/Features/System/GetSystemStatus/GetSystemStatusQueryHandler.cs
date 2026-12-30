@@ -15,7 +15,7 @@ internal sealed class GetSystemStatusQueryHandler(
     {
         var dto = new SystemStatusDto(
             Service: "Signal Helpdesk API",
-            Version: "0.1.0-stage0",
+            Version: "1.0.0",
             Environment: query.EnvironmentName,
             ArchitecturePattern: "Clean Architecture + Custom CQRS (Zero-Mediator)",
             ActiveLocale: cultureProvider.CurrentLocale,
