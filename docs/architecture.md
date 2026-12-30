@@ -51,9 +51,13 @@ flowchart LR
    - Máquina de estados del ticket (transiciones válidas y reglas por rol).
    - Lógica pura de cálculo de vencimientos y estados de SLA (`OnTrack`, `AtRisk`, `Breached`, `Met`).
 2. **`SignalHelpdesk.Application`**
-   - Casos de uso / Servicios de aplicación orientados a funcionalidades (`Auth`, `Organizations`, `Tickets`, `Comments`, `SlaPolicies`, `Dashboard`, `Notifications`).
+   - **CQRS Ligero Propio (Sin dependencias externas de mediador):**
+     - **Commands (`ICommand<T>`, `ICommandHandler<TCommand, T>`):** mutan estado usando el modelo rico de `Domain`, persisten cambios y despachan `IDomainEvent`.
+     - **Queries (`IQuery<T>`, `IQueryHandler<TQuery, T>`):** lecturas optimizadas (`AsNoTracking` proyectando directo a DTOs en PostgreSQL o leyendo desde Redis).
+     - **Pipeline por Decorators en DI:** cada handler es envuelto automáticamente por decoradores de validación (`FluentValidation`) y observabilidad (`Logging` / `OpenTelemetry Activity`).
+     - **Domain Events (`IDomainEventDispatcher`, `IDomainEventHandler<T>`):** desacoplan notificaciones de SignalR, creación de alertas e invalidación de caché Redis de la transacción principal de negocio.
+   - Organizado por *Feature Folders* (`Features/Tickets/CreateTicket/`, `Features/System/GetSystemStatus/`).
    - Abstracciones (`ITenantContext`, `ICurrentUser`, `ITicketRealtimeNotifier`, `IPresenceTracker`, `ICacheService`).
-   - Validadores con `FluentValidation` y DTOs (`record`).
 3. **`SignalHelpdesk.Infrastructure`**
    - `AppDbContext` con **EF Core 9 + Npgsql (PostgreSQL)**, configuraciones Fluent API, índices compuestos por `OrganizationId` y **Global Query Filters**.
    - Integración con **Redis** (`StackExchange.Redis`): caché distribuida, tracking de presencia en vivo con TTL y backplane de SignalR.
@@ -118,3 +122,14 @@ Cada organización posee políticas `SlaPolicy` por prioridad (pre-cargadas con 
   - **Redis:** **Upstash** o Redis container/addon.
   - **Backend (.NET 9 + WebSockets):** **Render**, **Fly.io** o **Azure Container Apps** (todos soportan contenedores Docker con WebSockets para SignalR).
   - **Frontend:** **Vercel** o **Cloudflare Pages**.
+
+---
+
+## 7. Internacionalización (`i18n`) y Sistema Visual UI
+
+- **UI Design System:** **Tailwind CSS + arquitectura `shadcn/ui` (Radix UI)** con tokens semánticos (`background`, `foreground`, `primary`, `muted`, `destructive`, `border`) y soporte nativo **Light / Dark / System**.
+- **Arquitectura Multi-Idioma Extensible:**
+  - Frontend utiliza `i18next` + `react-i18next` con catálogos desacoplados por idioma y namespace (`en`, `es`, `pt`, `zh-CN`), persistencia en `localStorage` y detección automática del navegador.
+  - El cliente HTTP envía automáticamente `Accept-Language` en cada request.
+  - Backend configura `RequestLocalizationMiddleware` (`en`, `es`, `pt`, `zh-CN`) y devuelve códigos de error semánticos en `ProblemDetails` para permitir mensajes localizados precisos en cualquier idioma futuro.
+  - PostgreSQL 17 almacena todo contenido en `UTF-8` nativo, garantizando soporte completo para escritura y búsqueda en caracteres latinos y CJK (Chino Mandarín `zh-CN`).

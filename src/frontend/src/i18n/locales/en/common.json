@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "name": "Signal Helpdesk",
+    "badge": "Stage 0 — Architecture Ready"
+  },
+  "controls": {
+    "languageLabel": "Select interface language",
+    "toggleTheme": "Toggle color theme",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "hero": {
+    "eyebrow": "Real-Time Multi-Tenant SaaS Platform",
+    "title": "Collaborative incident & support operations built for scale",
+    "subtitle": "Powered by ASP.NET Core 9, Custom CQRS, SignalR, PostgreSQL 17, Redis 7, and React 19 with native multi-language support."
+  },
+  "pillars": {
+    "tenancy": {
+      "title": "Strict Multi-Tenancy & RBAC",
+      "description": "Organization-scoped data isolation via EF Core Global Query Filters and role-based permissions for Owners, Admins, Agents, and Requesters."
+    },
+    "realtime": {
+      "title": "SignalR Live Collaboration",
+      "description": "Instant ticket rooms, internal agent notes, real-time notifications, and Redis-backed agent collision detection."
+    },
+    "sla": {
+      "title": "Automated SLA Engine",
+      "description": "Background workers continuously monitor response and resolution targets, emitting real-time At-Risk and Breached alerts."
+    },
+    "observability": {
+      "title": "CQRS & OpenTelemetry",
+      "description": "Zero-dependency custom CQRS pipeline with validation & telemetry decorators exported to .NET Aspire Dashboard."
+    }
+  },
+  "statusCard": {
+    "title": "Backend API Handshake",
+    "description": "Verifies connectivity and Accept-Language negotiation against /api/v1/system/status.",
+    "checking": "Checking API status...",
+    "connected": "Connected",
+    "offline": "API unreachable (start backend or Docker Compose)",
+    "activeLocale": "Negotiated API Locale",
+    "pattern": "Architecture Pattern",
+    "retry": "Retry check"
+  }
+}

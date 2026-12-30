@@ -1,7 +1,8 @@
 # Signal Helpdesk
 
+[![CI](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Status](https://img.shields.io/badge/Stage-0%20%E2%80%94%20Definition%20%26%20Setup-blue)
+![Status](https://img.shields.io/badge/Stage%200-Completed-success)
 
 **Signal Helpdesk** is a real-time, multi-tenant SaaS Helpdesk & Incident Management platform built to showcase production-grade fullstack engineering with **ASP.NET Core 9**, **SignalR**, **PostgreSQL**, **Redis**, **React 19**, and **TypeScript**.
 
@@ -21,6 +22,7 @@ The goal of this project is to go beyond standard CRUD applications by addressin
 - **SLA Engine & Background Workers:** Configurable response and resolution SLA policies per priority (`Critical`, `High`, `Medium`, `Low`) with automated `AtRisk` and `Breached` detection and live alerts.
 - **Operational Analytics & Caching:** Real-time dashboard metrics (open backlog, SLA compliance %, MTTR, agent workload) cached in **Redis** with event-driven invalidation.
 - **Observability & Quality Gates:** Structured logging with **Serilog**, traces and metrics via **OpenTelemetry** (visualized locally with .NET Aspire Dashboard), **Testcontainers** integration tests, frontend Vitest tests, Playwright E2E smoke tests, and GitHub Actions CI/CD.
+- **Internationalization (`i18n`) & Modern UI:** Extensible multi-language support out of the box (**English `en`**, **Spanish `es`**, **Portuguese `pt`**, and **Mandarin Chinese `zh-CN`**), built with **Tailwind CSS + `shadcn/ui` (Radix)** and **Dark / Light** theme support.
 - **1-Click Portfolio Demo Mode:** Built-in sandbox login allowing reviewers to open two browser tabs (as *Requester* and *Agent*) and experience real-time SignalR collaboration immediately.
 
 ---
@@ -29,8 +31,8 @@ The goal of this project is to go beyond standard CRUD applications by addressin
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite, TanStack Query, `@microsoft/signalr`, React Router, Tailwind CSS, React Hook Form, Zod |
-| **Backend** | ASP.NET Core 9 Web API, SignalR, Entity Framework Core 9, FluentValidation, BackgroundService, ProblemDetails (RFC 9457) |
+| **Frontend** | React 19, TypeScript, Vite, TanStack Query, `@microsoft/signalr`, React Router, Tailwind CSS, `shadcn/ui` (Radix), `react-i18next` (`en`, `es`, `pt`, `zh-CN`), React Hook Form, Zod |
+| **Backend** | ASP.NET Core 9 Web API, Custom Lightweight CQRS & Domain Events (zero external mediator deps), SignalR, EF Core 9, FluentValidation, BackgroundService, ProblemDetails (RFC 9457) |
 | **Data & Messaging** | PostgreSQL 17, Redis 7 (Distributed Cache + SignalR Backplane + Presence) |
 | **Observability** | Serilog, OpenTelemetry (Traces & Metrics), .NET Aspire Dashboard (local OTLP viewer) |
 | **Testing** | xUnit, FluentAssertions, Testcontainers (PostgreSQL & Redis), Vitest, React Testing Library, Playwright |
@@ -51,13 +53,37 @@ The goal of this project is to go beyond standard CRUD applications by addressin
 
 | Stage | Focus | Status |
 | :--- | :--- | :--- |
-| **Stage 0** | Architecture Definition, Monorepo Scaffolding, Docker & CI | In Progress |
-| **Stage 1** | Identity, Multi-Tenancy, Onboarding & RBAC (JWT + Refresh Tokens) | Planned |
+| **Stage 0** | Architecture Definition, Monorepo Scaffolding, Docker & CI | Completed |
+| **Stage 1** | Identity, Multi-Tenancy, Onboarding & RBAC (JWT + Refresh Tokens) | Next |
 | **Stage 2** | Core Helpdesk: Tickets, Lifecycle, Comments, Internal Notes & Audit Timeline | Planned |
 | **Stage 3** | Real-Time Collaboration: SignalR Hubs, Live Presence & Notifications | Planned |
 | **Stage 4** | SLA Engine, Background Workers & Redis-Cached Analytics Dashboard | Planned |
 | **Stage 5** | Observability (OpenTelemetry), Security Hardening, Demo Mode & Playwright E2E | Planned |
 | **Stage 6** | Cloud Production Deployment & Portfolio Showcase | Planned |
+
+---
+
+## Quick Start
+
+### Option A — Full Stack with Docker Compose
+```bash
+docker compose up --build
+```
+- **Web App:** `http://localhost:3000`
+- **Backend API Status:** `http://localhost:5080/api/v1/system/status`
+- **OpenTelemetry (.NET Aspire Dashboard):** `http://localhost:18888`
+
+### Option B — Local Development
+```bash
+# Backend (.NET 9)
+dotnet test SignalHelpdesk.sln
+dotnet run --project src/backend/SignalHelpdesk.Api
+
+# Frontend (Node.js 22+)
+cd src/frontend
+npm install
+npm run dev
+```
 
 ---
 

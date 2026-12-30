@@ -9,8 +9,8 @@
 
 | Etapa | Nombre | Estado | Progreso |
 | :--- | :--- | :--- | :--- |
-| **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | En progreso | 35% |
-| **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Pendiente | 0% |
+| **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | Completada | 100% |
+| **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Siguiente | 0% |
 | **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Pendiente | 0% |
 | **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Pendiente | 0% |
 | **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Pendiente | 0% |
@@ -26,11 +26,11 @@
 
 - [x] Crear repositorio `aviera98/signal-helpdesk` con licencia MIT, descripción y topics.
 - [x] Definir contexto de ingeniería (`PROJECT_CONTEXT.md`), arquitectura (`docs/architecture.md`), modelo de dominio (`docs/domain-model.md`) y este roadmap.
-- [ ] Validar decisiones iniciales de stack y alcance con el autor.
-- [ ] Crear solución .NET 9 (`SignalHelpdesk.sln`) con capas `Domain`, `Application`, `Infrastructure`, `Api` y proyectos de test (`UnitTests`, `IntegrationTests`).
-- [ ] Crear proyecto Frontend (`React 19 + TypeScript + Vite + Tailwind CSS + ESLint + Prettier + Vitest`).
-- [ ] Configurar `docker-compose.yml` con PostgreSQL 17, Redis 7, .NET Aspire Dashboard (OTLP), Backend y Frontend + Health Checks (`/health/live`, `/health/ready`).
-- [ ] Configurar workflow de GitHub Actions CI (`ci.yml`) ejecutando build, lint y tests en cada push/PR.
+- [x] Validar decisiones iniciales de stack y alcance con el autor (PostgreSQL 17, Custom CQRS `B2` sin MediatR, Tailwind + `shadcn/ui` Dark/Light, `i18n` extensible `en`/`es`/`pt`/`zh-CN`).
+- [x] Crear solución .NET 9 (`SignalHelpdesk.sln`) con capas `Domain`, `Application` (CQRS puro `B2` + Decorators + Domain Events), `Infrastructure`, `Api` y proyectos de test (`UnitTests`, `IntegrationTests`).
+- [x] Crear proyecto Frontend (`React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui Dark/Light + i18n extensible en/es/pt/zh-CN + ESLint + Prettier + Vitest`).
+- [x] Configurar `docker-compose.yml` con PostgreSQL 17, Redis 7, .NET Aspire Dashboard (OTLP), Backend y Frontend + Health Checks (`/health/live`, `/health/ready`).
+- [x] Configurar workflow de GitHub Actions CI (`ci.yml`) ejecutando build, lint, typecheck y tests en cada push/PR.
 
 **Criterio de cierre (Definition of Done):** `docker compose up --build` levanta todos los servicios saludables y el pipeline de CI pasa en verde.
 
@@ -124,3 +124,5 @@
 | Fecha | Etapa | Cambio registrado |
 | :--- | :--- | :--- |
 | 2026-12-29 | Etapa 0 | Creación del repositorio `signal-helpdesk`, definición de arquitectura, modelo de dominio y roadmap de 7 etapas. |
+| 2026-12-29 | Etapa 0 | Decisiones arquitectónicas confirmadas: PostgreSQL 17, CQRS puro propio con Decorators (`B2`), UI con Tailwind + `shadcn/ui` (Dark/Light) e internacionalización extensible (`en`, `es`, `pt`, `zh-CN`). |
+| 2026-12-29 | Etapa 0 | **Etapa 0 completada:** Scaffolding `.NET 9` (19 tests pasando) + `React 19` (lint, typecheck, Vitest 4 idiomas + Dark/Light y build pasando), `docker-compose.yml` con Aspire OTLP y workflow `ci.yml`. |

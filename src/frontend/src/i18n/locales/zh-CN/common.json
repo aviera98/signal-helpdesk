@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "name": "Signal Helpdesk",
+    "badge": "阶段 0 — 架构就绪"
+  },
+  "controls": {
+    "languageLabel": "选择界面语言",
+    "toggleTheme": "切换颜色主题",
+    "themeLight": "浅色",
+    "themeDark": "深色"
+  },
+  "hero": {
+    "eyebrow": "实时多租户 SaaS 服务台平台",
+    "title": "面向高扩展场景的实时工单与事件协作中心",
+    "subtitle": "基于 ASP.NET Core 9、自定义轻量 CQRS、SignalR、PostgreSQL 17、Redis 7 与 React 19 构建，内置可扩展多语言架构。"
+  },
+  "pillars": {
+    "tenancy": {
+      "title": "严格多租户隔离与 RBAC",
+      "description": "通过 EF Core 全局查询过滤器实现组织级数据隔离，并为所有者、管理员、坐席与请求者提供细粒度权限控制。"
+    },
+    "realtime": {
+      "title": "SignalR 实时协同",
+      "description": "支持实时工单会话、内部协作备注、即时通知以及基于 Redis 的坐席冲突检测（实时在线状态）。"
+    },
+    "sla": {
+      "title": "自动化 SLA 监控引擎",
+      "description": "后台服务持续追踪首次响应与解决时限，实时推送“即将超时”与“已违约”告警。"
+    },
+    "observability": {
+      "title": "轻量 CQRS 与 OpenTelemetry",
+      "description": "零第三方中介者依赖的 CQRS 管道，内置验证与链路追踪装饰器，无缝对接 .NET Aspire 仪表盘。"
+    }
+  },
+  "statusCard": {
+    "title": "后端 API 连接自检",
+    "description": "验证 /api/v1/system/status 连通性及 Accept-Language 多语言协商状态。",
+    "checking": "正在检测 API 状态...",
+    "connected": "已连接",
+    "offline": "API 未连接（请启动后端或 Docker Compose）",
+    "activeLocale": "API 协商语言",
+    "pattern": "架构模式",
+    "retry": "重新检测"
+  }
+}
