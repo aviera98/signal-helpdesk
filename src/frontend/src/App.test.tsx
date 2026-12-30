@@ -33,6 +33,7 @@ function renderWithRouter(initialEntries: string[] = ['/']) {
 describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => {
   beforeEach(async () => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     vi.restoreAllMocks();
     await i18n.changeLanguage('en');
   });

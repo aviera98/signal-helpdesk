@@ -12,6 +12,9 @@ using SignalHelpdesk.Domain.Events;
 namespace SignalHelpdesk.Application.Features.Realtime.EventHandlers;
 
 internal sealed class TicketCreatedRealtimeEventHandler(
+    IOrganizationMemberRepository memberRepository,
+    INotificationRepository notificationRepository,
+    IUnitOfWork unitOfWork,
     ICacheService cacheService,
     IHelpdeskRealtimeNotifier realtimeNotifier)
     : IDomainEventHandler<TicketCreatedDomainEvent>
@@ -33,6 +36,40 @@ internal sealed class TicketCreatedRealtimeEventHandler(
                 domainEvent.OccurredOnUtc),
             cancellationToken);
         await realtimeNotifier.NotifyDashboardInvalidatedAsync(domainEvent.OrganizationId, cancellationToken);
+
+        var staffMembers = (await memberRepository.GetAllForCurrentTenantAsync(cancellationToken))
+            .Where(m =>
+                SystemRoles.Staff.Contains(m.Role, StringComparer.Ordinal) &&
+                m.UserId != domainEvent.RequesterId)
+            .ToArray();
+
+        var createdNotifications = new List<Notification>(staffMembers.Length);
+        foreach (var member in staffMembers)
+        {
+            var notification = Notification.Create(
+                domainEvent.OrganizationId,
+                member.UserId,
+                domainEvent.TicketId,
+                "TicketCreated",
+                $"{domainEvent.Code} · {domainEvent.Priority}",
+                domainEvent.Title,
+                domainEvent.OccurredOnUtc);
+
+            notificationRepository.Add(notification);
+            createdNotifications.Add(notification);
+        }
+
+        if (createdNotifications.Count > 0)
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            foreach (var notification in createdNotifications)
+            {
+                await realtimeNotifier.NotifyUserAsync(
+                    notification.RecipientUserId,
+                    NotificationDto.FromEntity(notification),
+                    cancellationToken);
+            }
+        }
     }
 }
 

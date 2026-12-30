@@ -124,7 +124,10 @@ export function TicketsPage() {
       reset({ title: '', description: '', priority: 'Medium', categoryId: '' });
       setShowCreateForm(false);
       setFormError(null);
-      await queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] }),
+      ]);
     },
     onError: (err) => {
       setFormError(

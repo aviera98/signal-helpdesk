@@ -11,7 +11,7 @@ export interface StoredAuthSession {
 
 export function loadAuthSession(): StoredAuthSession | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return null;
     }
@@ -32,10 +32,10 @@ export function saveAuthSession(response: AuthResponse): StoredAuthSession {
     refreshToken: response.refreshToken,
     user: response.user,
   };
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   return session;
 }
 
 export function clearAuthSession(): void {
-  window.localStorage.removeItem(STORAGE_KEY);
+  window.sessionStorage.removeItem(STORAGE_KEY);
 }
