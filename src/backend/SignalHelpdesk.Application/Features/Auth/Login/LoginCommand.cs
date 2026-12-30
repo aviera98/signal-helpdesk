@@ -2,6 +2,7 @@ using FluentValidation;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
 using SignalHelpdesk.Application.Abstractions.Security;
+using SignalHelpdesk.Application.Behaviors;
 using SignalHelpdesk.Application.Features.Auth.Common;
 using SignalHelpdesk.Domain.Entities;
 using SignalHelpdesk.Domain.Errors;
@@ -68,6 +69,8 @@ internal sealed class LoginCommandHandler(
             utcNow));
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        ApplicationTelemetry.LoginsCounter.Add(1, new KeyValuePair<string, object?>("method", "password"));
 
         var accessToken = tokenProvider.GenerateAccessToken(user, membership, membership.Organization);
         var response = new AuthResponse(

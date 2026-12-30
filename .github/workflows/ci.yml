@@ -85,3 +85,89 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  e2e:
+    name: E2E (Playwright Multi-Browser SignalR Suite)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: signal_helpdesk_e2e
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install frontend dependencies & Playwright Chromium
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start Backend API & Frontend Dev Server and Run E2E Tests
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5080
+          ConnectionStrings__Database: Host=localhost;Port=5432;Database=signal_helpdesk_e2e;Username=postgres;Password=postgres_ci_password
+          ConnectionStrings__Redis: localhost:6379,abortConnect=false
+          SignalR__UseRedisBackplane: "true"
+          DemoMode__Enabled: "true"
+          Cors__AllowedOrigins__0: http://127.0.0.1:5173
+          Cors__AllowedOrigins__1: http://localhost:5173
+        run: |
+          dotnet run --project src/backend/SignalHelpdesk.Api --no-launch-profile &
+          API_PID=$!
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5080/health/ready > /dev/null; then
+              echo "API is ready"
+              break
+            fi
+            sleep 2
+          done
+
+          (cd src/frontend && npm run dev -- --host 127.0.0.1 --port 5173) &
+          WEB_PID=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5173 > /dev/null; then
+              echo "Web is ready"
+              break
+            fi
+            sleep 1
+          done
+
+          cd src/frontend
+          E2E_BASE_URL=http://127.0.0.1:5173 npm run test:e2e
+          TEST_EXIT=$?
+          kill $API_PID $WEB_PID 2>/dev/null || true
+          exit $TEST_EXIT

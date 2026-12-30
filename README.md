@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/aviera98/signal-helpdesk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Status](https://img.shields.io/badge/Stage%204-Completed-success)
+![Status](https://img.shields.io/badge/Stage%205-Completed-success)
 
 **Signal Helpdesk** is a real-time, multi-tenant SaaS Helpdesk & Incident Management platform built to showcase production-grade fullstack engineering with **ASP.NET Core 9**, **SignalR**, **PostgreSQL**, **Redis**, **React 19**, and **TypeScript**.
 
@@ -58,8 +58,8 @@ The goal of this project is to go beyond standard CRUD applications by addressin
 | **Stage 2** | Core Helpdesk: Tickets, Lifecycle, Comments, Internal Notes & Audit Timeline | Completed |
 | **Stage 3** | Real-Time Collaboration: SignalR Hubs, Live Presence & Notifications | Completed |
 | **Stage 4** | SLA Engine, Background Workers & Redis-Cached Analytics Dashboard | Completed |
-| **Stage 5** | Observability (OpenTelemetry), Security Hardening, Demo Mode & Playwright E2E | Next |
-| **Stage 6** | Cloud Production Deployment & Portfolio Showcase | Planned |
+| **Stage 5** | Observability (OpenTelemetry), Security Hardening, Demo Mode & Playwright E2E | Completed |
+| **Stage 6** | Cloud Production Deployment & Portfolio Showcase | Next |
 
 ---
 
