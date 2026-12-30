@@ -48,11 +48,14 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<ITokenProvider, JwtTokenProvider>();
 
-        var postgresConnection = configuration.GetConnectionString("Database")
+        var rawPostgres = configuration.GetConnectionString("Database")
             ?? "Host=localhost;Port=5432;Database=signal_helpdesk;Username=postgres;Password=postgres";
 
-        var redisConnection = configuration.GetConnectionString("Redis")
+        var rawRedis = configuration.GetConnectionString("Redis")
             ?? "localhost:6379,abortConnect=false";
+
+        var postgresConnection = ConnectionStringNormalizer.NormalizePostgres(rawPostgres);
+        var redisConnection = ConnectionStringNormalizer.NormalizeRedis(rawRedis);
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(postgresConnection));
@@ -101,9 +104,12 @@ public static class DependencyInjection
         var healthChecks = services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy("API process is running."), tags: ["live"]);
 
-        healthChecks
-            .AddNpgSql(postgresConnection, name: "postgresql", tags: ["ready"])
-            .AddRedis(redisConnection, name: "redis", tags: ["ready"]);
+        healthChecks.AddNpgSql(postgresConnection, name: "postgresql", tags: ["ready"]);
+
+        if (useRedis && !string.IsNullOrWhiteSpace(redisConnection))
+        {
+            healthChecks.AddRedis(redisConnection, name: "redis", tags: ["ready"]);
+        }
 
         ConfigureOpenTelemetry(services, configuration);
 

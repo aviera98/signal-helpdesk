@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: signal-helpdesk-api
+    runtime: docker
+    dockerfilePath: ./src/backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Database
+        sync: false # Paste Neon PostgreSQL URI (postgresql://...) or Npgsql connection string
+      - key: ConnectionStrings__Redis
+        sync: false # Optional: Paste Upstash Redis URI (rediss://...)
+      - key: SignalR__UseRedisBackplane
+        value: "false" # Set to "true" when ConnectionStrings__Redis is configured
+      - key: Jwt__SecretKey
+        generateValue: true
+      - key: DemoMode__Enabled
+        value: "true"
+      - key: Cors__AllowedOrigins__0
+        sync: false # Paste your Vercel / Cloudflare Pages URL (e.g. https://signal-helpdesk.vercel.app)

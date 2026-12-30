@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -94,15 +95,23 @@ var signalRBuilder = builder.Services.AddSignalR(options =>
 });
 if (builder.Configuration.GetValue<bool>("SignalR:UseRedisBackplane"))
 {
-    var redisConn = builder.Configuration.GetConnectionString("Redis");
-    if (!string.IsNullOrWhiteSpace(redisConn))
+    var rawRedisConn = builder.Configuration.GetConnectionString("Redis");
+    if (!string.IsNullOrWhiteSpace(rawRedisConn))
     {
-        signalRBuilder.AddStackExchangeRedis(redisConn, options =>
+        var normalizedRedis = ConnectionStringNormalizer.NormalizeRedis(rawRedisConn);
+        signalRBuilder.AddStackExchangeRedis(normalizedRedis, options =>
         {
             options.Configuration.ChannelPrefix = RedisChannel.Literal("signal-helpdesk");
         });
     }
 }
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 builder.Services.AddOpenApi();
 
 builder.Services
@@ -121,6 +130,7 @@ if (!app.Environment.IsEnvironment("Testing"))
     }
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseRequestLocalization();
 app.UseCors("FrontendPolicy");

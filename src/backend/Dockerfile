@@ -17,8 +17,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
 
 USER $APP_UID
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "SignalHelpdesk.Api.dll"]
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-8080} exec dotnet SignalHelpdesk.Api.dll"]
