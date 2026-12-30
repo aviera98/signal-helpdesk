@@ -14,8 +14,8 @@
 | **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Completada | 100% |
 | **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Completada | 100% |
 | **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Completada | 100% |
-| **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Siguiente | 0% |
-| **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Pendiente | 0% |
+| **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Completada | 100% |
+| **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Siguiente | 0% |
 
 ---
 
@@ -97,10 +97,10 @@
 ### Etapa 5 — Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E
 **Objetivo:** Elevar la calidad operacional y hacer que el proyecto brille inmediatamente ante cualquier evaluador técnico.
 
-- [ ] Configurar **Serilog** estructurado (con `CorrelationId` y `OrganizationId` enriquecidos) + **OpenTelemetry** (trazas de ASP.NET Core, EF Core, Redis y métricas custom de negocio `tickets_created_total`, `sla_breaches_total`).
-- [ ] Agregar Rate Limiting, cabeceras de seguridad y revisión completa de `ProblemDetails`.
-- [ ] Implementar **Seeder de Organización Demo** + **1-Click Demo Login** en la pantalla de inicio (*"Entrar como Admin"*, *"Entrar como Agent"*, *"Entrar como Customer"*) con datos realistas para probar el sistema sin registrarse.
-- [ ] Crear tests E2E críticos con **Playwright** validando interacción en tiempo real entre dos contextos de navegador simultáneos.
+- [x] Configurar **Serilog** estructurado (enriquecido vía `ObservabilityAndSecurityMiddleware` con `CorrelationId`, `OrganizationId` y `UserId`) + **OpenTelemetry** (trazas ASP.NET Core / HTTP / Application + métricas custom `signal_helpdesk.tickets.created`, `signal_helpdesk.sla.alerts` y `signal_helpdesk.auth.logins` exportables a Aspire Dashboard).
+- [x] Agregar Rate Limiting nativo en `/api/v1/auth/*` con respuestas `429 ProblemDetails`, cabeceras HTTP de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y eco de `X-Correlation-Id`.
+- [x] Implementar **Seeder idempotente de Organización Demo (`Signal Demo Corp`)** + **1-Click Demo Login** (`POST /api/v1/auth/demo-login`) y tarjeta interactiva en `/login` (*Owner*, *Agent*, *Requester*) en los 4 idiomas (`en`, `es`, `pt`, `zh-CN`).
+- [x] Crear suite E2E con **Playwright** (`src/frontend/e2e/realtime-collaboration.spec.ts`) validando i18n 4 idiomas + interacción en tiempo real entre dos contextos de navegador simultáneos (Agente + Solicitante) integrada como job `e2e` en GitHub Actions CI.
 
 **Criterio de cierre:** Trazas y métricas visibles en Aspire Dashboard, modo demo 1-click operativo y suite E2E pasando en CI.
 
@@ -130,3 +130,4 @@
 | 2026-12-29 | Etapa 2 | **Etapa 2 completada:** Core Helpdesk (`Category`, `Ticket` `SIG-1001`, máquina de estados RBAC, `TicketComment` con aislamiento SQL de notas internas y `TicketActivity`), migración `AddCoreHelpdeskTickets`, bandeja paginada/filtrable + vista detalle en Frontend (4 idiomas) y 30 tests backend + 4 suites frontend en verde. |
 | 2026-12-30 | Etapa 3 | **Etapa 3 completada:** Colaboración en tiempo real con `HelpdeskHub` (SignalR + Redis Backplane), **Domain Event Handlers** desacoplados, **Agent Collision Detection** con `RedisTicketPresenceTracker`, centro de notificaciones persistente (`AddNotifications`) + campana y toasts en React (`@microsoft/signalr` + TanStack Query) en 4 idiomas, y CI ampliado con **PostgreSQL 17 + Redis 7 reales**. |
 | 2026-12-30 | Etapa 4 | **Etapa 4 completada:** Motor de SLA (`SlaPolicy`, evaluador `OnTrack`/`AtRisk`/`Breached`/`Met`, `SlaMonitorBackgroundService`), migración `AddSlaPoliciesAndTicketSla`, Dashboard analítico (`/api/v1/dashboard/summary`) cacheado en **Redis** con invalidación automática por Domain Events, `SlaPoliciesPage` y badges SLA en Frontend (4 idiomas). 34 tests backend + 5 suites frontend en verde. |
+| 2026-12-30 | Etapa 5 | **Etapa 5 completada:** Observabilidad OpenTelemetry (métricas custom `tickets.created`, `sla.alerts`, `auth.logins` + enriquecimiento `CorrelationId`/`OrganizationId`), hardening (Rate Limiting 429 `ProblemDetails` + cabeceras de seguridad), Modo Demo 1-Click idempotente (`Signal Demo Corp` en 4 idiomas) y suite E2E multi-navegador con **Playwright** ejecutándose en GitHub Actions CI contra PostgreSQL 17 + Redis 7. |

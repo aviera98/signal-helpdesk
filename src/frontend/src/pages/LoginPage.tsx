@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -22,9 +23,12 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [demoLoadingRole, setDemoLoadingRole] = useState<'Owner' | 'Agent' | 'Requester' | null>(
+    null,
+  );
 
   const {
     register,
@@ -48,63 +52,112 @@ export function LoginPage() {
     }
   }
 
+  async function onDemoLogin(role: 'Owner' | 'Agent' | 'Requester') {
+    setServerError(null);
+    setDemoLoadingRole(role);
+    try {
+      await demoLogin(role);
+      navigate('/', { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError && err.errorCode) {
+        setServerError(t(`errors.${err.errorCode}`, { defaultValue: t('errors.generic') }));
+      } else {
+        setServerError(t('errors.generic'));
+      }
+    } finally {
+      setDemoLoadingRole(null);
+    }
+  }
+
   return (
     <AuthLayout>
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-xl">{t('auth.loginTitle')}</CardTitle>
-          <CardDescription>{t('auth.loginSubtitle')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              void handleSubmit(onSubmit)(e);
-            }}
-            noValidate
-          >
-            {serverError && <Alert variant="destructive">{serverError}</Alert>}
+      <div className="w-full max-w-md space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">{t('auth.loginTitle')}</CardTitle>
+            <CardDescription>{t('auth.loginSubtitle')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                void handleSubmit(onSubmit)(e);
+              }}
+              noValidate
+            >
+              {serverError && <Alert variant="destructive">{serverError}</Alert>}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="login-email">{t('auth.email')}</Label>
-              <Input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                placeholder={t('auth.emailPlaceholder')}
-                {...register('email')}
-              />
-              {errors.email?.message && (
-                <p className="text-xs text-destructive">{t(errors.email.message)}</p>
-              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="login-email">{t('auth.email')}</Label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder={t('auth.emailPlaceholder')}
+                  {...register('email')}
+                />
+                {errors.email?.message && (
+                  <p className="text-xs text-destructive">{t(errors.email.message)}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="login-password">{t('auth.password')}</Label>
+                <Input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  {...register('password')}
+                />
+                {errors.password?.message && (
+                  <p className="text-xs text-destructive">{t(errors.password.message)}</p>
+                )}
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isSubmitting || demoLoadingRole !== null}>
+                {isSubmitting ? t('auth.signingIn') : t('auth.signInButton')}
+              </Button>
+
+              <p className="pt-2 text-center text-sm text-muted-foreground">
+                {t('auth.noAccountPrompt')}{' '}
+                <Link to="/register" className="font-medium text-primary hover:underline">
+                  {t('auth.createWorkspaceLink')}
+                </Link>
+              </p>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="border-primary/30 bg-primary/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>{t('demo.title')}</span>
+            </CardTitle>
+            <CardDescription className="text-xs">{t('demo.subtitle')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-3 gap-2">
+              {(['Owner', 'Agent', 'Requester'] as const).map((role) => (
+                <Button
+                  key={role}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid={`demo-login-${role.toLowerCase()}`}
+                  disabled={demoLoadingRole !== null || isSubmitting}
+                  onClick={() => {
+                    void onDemoLogin(role);
+                  }}
+                >
+                  {demoLoadingRole === role ? '...' : t(`roles.${role}`)}
+                </Button>
+              ))}
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="login-password">{t('auth.password')}</Label>
-              <Input
-                id="login-password"
-                type="password"
-                autoComplete="current-password"
-                {...register('password')}
-              />
-              {errors.password?.message && (
-                <p className="text-xs text-destructive">{t(errors.password.message)}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? t('auth.signingIn') : t('auth.signInButton')}
-            </Button>
-
-            <p className="pt-2 text-center text-sm text-muted-foreground">
-              {t('auth.noAccountPrompt')}{' '}
-              <Link to="/register" className="font-medium text-primary hover:underline">
-                {t('auth.createWorkspaceLink')}
-              </Link>
-            </p>
-          </form>
-        </CardContent>
-      </Card>
+            <p className="text-[11px] text-muted-foreground">{t('demo.tip')}</p>
+          </CardContent>
+        </Card>
+      </div>
     </AuthLayout>
   );
 }

@@ -2,6 +2,7 @@ using SignalHelpdesk.Application.Abstractions.Caching;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
 using SignalHelpdesk.Application.Abstractions.Realtime;
+using SignalHelpdesk.Application.Behaviors;
 using SignalHelpdesk.Application.Features.Notifications;
 using SignalHelpdesk.Domain.Authorization;
 using SignalHelpdesk.Domain.Entities;
@@ -17,6 +18,10 @@ internal sealed class TicketCreatedRealtimeEventHandler(
 {
     public async Task HandleAsync(TicketCreatedDomainEvent domainEvent, CancellationToken cancellationToken = default)
     {
+        ApplicationTelemetry.TicketsCreatedCounter.Add(
+            1,
+            new KeyValuePair<string, object?>("priority", domainEvent.Priority.ToString()));
+
         await cacheService.RemoveAsync(CacheKeys.DashboardSummary(domainEvent.OrganizationId), cancellationToken);
         await realtimeNotifier.NotifyTicketCreatedAsync(
             domainEvent.OrganizationId,
@@ -217,6 +222,10 @@ internal sealed class TicketSlaStatusChangedRealtimeEventHandler(
         {
             return;
         }
+
+        ApplicationTelemetry.SlaAlertsCounter.Add(
+            1,
+            new KeyValuePair<string, object?>("sla_status", domainEvent.NewStatus.ToString()));
 
         await realtimeNotifier.NotifySlaAlertAsync(
             domainEvent.OrganizationId,

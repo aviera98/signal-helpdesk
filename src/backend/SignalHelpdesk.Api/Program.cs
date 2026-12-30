@@ -1,5 +1,8 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using SignalHelpdesk.Api.Authorization;
@@ -50,6 +53,35 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
+
+var authRatePermitLimit = builder.Environment.IsEnvironment("Testing")
+    ? 10_000
+    : builder.Configuration.GetValue("RateLimiting:AuthRequestsPerMinute", 40);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Title = "Too Many Requests",
+            Detail = "Rate limit exceeded. Please wait a moment before retrying.",
+            Instance = context.HttpContext.Request.Path
+        };
+        problem.Extensions["errorCode"] = "RateLimit.Exceeded";
+        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        await context.HttpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+    };
+
+    options.AddFixedWindowLimiter("auth", limiter =>
+    {
+        limiter.PermitLimit = authRatePermitLimit;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+});
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -93,6 +125,8 @@ app.UseExceptionHandler();
 app.UseRequestLocalization();
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
+app.UseMiddleware<ObservabilityAndSecurityMiddleware>();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

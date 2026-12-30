@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SignalHelpdesk.Api.Infrastructure;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Features.Auth.Common;
+using SignalHelpdesk.Application.Features.Auth.DemoLogin;
 using SignalHelpdesk.Application.Features.Auth.GetCurrentUser;
 using SignalHelpdesk.Application.Features.Auth.Login;
 using SignalHelpdesk.Application.Features.Auth.Logout;
@@ -13,9 +15,11 @@ namespace SignalHelpdesk.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
+[EnableRateLimiting("auth")]
 public sealed class AuthController(
     ICommandHandler<RegisterOrganizationCommand, AuthResponse> registerOrganizationHandler,
     ICommandHandler<LoginCommand, AuthResponse> loginHandler,
+    ICommandHandler<DemoLoginCommand, AuthResponse> demoLoginHandler,
     ICommandHandler<RefreshTokenCommand, AuthResponse> refreshTokenHandler,
     ICommandHandler<LogoutCommand> logoutHandler,
     IQueryHandler<GetCurrentUserQuery, AuthenticatedUserDto> getCurrentUserHandler)
@@ -46,6 +50,21 @@ public sealed class AuthController(
         CancellationToken cancellationToken)
     {
         var result = await loginHandler.HandleAsync(command, cancellationToken);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : result.ToProblemDetails(HttpContext);
+    }
+
+    [HttpPost("demo-login")]
+    [AllowAnonymous]
+    [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> DemoLogin(
+        [FromBody] DemoLoginCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await demoLoginHandler.HandleAsync(command, cancellationToken);
         return result.IsSuccess
             ? Ok(result.Value)
             : result.ToProblemDetails(HttpContext);

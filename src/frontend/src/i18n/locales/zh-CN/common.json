@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "阶段 4 — SLA 与运营分析"
+    "badge": "阶段 5 — 生产级就绪"
   },
   "controls": {
     "languageLabel": "选择界面语言",
@@ -77,8 +77,15 @@
     "accessDeniedBody": "您当前的请求者角色无权查看或管理组织成员。",
     "readOnlyNotice": "坐席可查看团队目录；仅所有者与管理员可添加成员或修改角色。"
   },
+  "demo": {
+    "title": "一键交互式演示环境",
+    "subtitle": "无需注册，立即体验预置工单、SLA 监控与 SignalR 实时协同的 Signal Demo Corp。",
+    "tip": "提示：同时打开两个标签页（坐席与请求者）即可直观体验实时聊天、通知与在线状态。"
+  },
   "errors": {
     "generic": "操作失败，请稍后重试。",
+    "RateLimit.Exceeded": "请求过于频繁，请稍后再试。",
+    "Demo.Disabled": "当前环境已关闭交互式演示模式。",
     "Auth.InvalidCredentials": "邮箱或密码不正确。",
     "Auth.EmailAlreadyInUse": "该邮箱已被注册。",
     "Auth.UserInactive": "该账号已被停用。",

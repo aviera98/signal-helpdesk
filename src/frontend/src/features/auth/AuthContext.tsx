@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { registerSessionInvalidatedHandler } from '@/api/httpClient';
 import {
+  demoLoginApi,
   getCurrentUserApi,
   loginApi,
   logoutApi,
@@ -29,6 +30,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
+  demoLogin: (role: 'Owner' | 'Agent' | 'Requester') => Promise<void>;
   registerOrganization: (payload: RegisterOrganizationPayload) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -81,6 +83,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(authResponse.user);
   }, []);
 
+  const demoLogin = useCallback(async (role: 'Owner' | 'Agent' | 'Requester') => {
+    const authResponse = await demoLoginApi(role);
+    saveAuthSession(authResponse);
+    setUser(authResponse.user);
+  }, []);
+
   const registerOrganization = useCallback(async (payload: RegisterOrganizationPayload) => {
     const authResponse = await registerOrganizationApi(payload);
     saveAuthSession(authResponse);
@@ -106,10 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isLoading,
       login,
+      demoLogin,
       registerOrganization,
       logout,
     }),
-    [user, isLoading, login, registerOrganization, logout],
+    [user, isLoading, login, demoLogin, registerOrganization, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

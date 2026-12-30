@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Stage 4 — SLA & Analytics"
+    "badge": "Stage 5 — Production Ready"
   },
   "controls": {
     "languageLabel": "Select interface language",
@@ -77,8 +77,15 @@
     "accessDeniedBody": "Your Requester role does not have permission to view or manage organization members.",
     "readOnlyNotice": "Agents can view the team directory. Only Owners and Admins can add members or change roles."
   },
+  "demo": {
+    "title": "1-Click Interactive Sandbox",
+    "subtitle": "Explore Signal Demo Corp with seeded tickets, SLA policies, and live SignalR without registering.",
+    "tip": "Tip: Open two tabs (Agent & Requester) to test real-time chat, notifications, and presence."
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
+    "RateLimit.Exceeded": "Too many requests. Please wait a moment and try again.",
+    "Demo.Disabled": "Interactive demo mode is currently disabled.",
     "Auth.InvalidCredentials": "Invalid email or password.",
     "Auth.EmailAlreadyInUse": "An account with this email already exists.",
     "Auth.UserInactive": "Your account is inactive.",

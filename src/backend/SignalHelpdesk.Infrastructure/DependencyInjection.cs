@@ -9,6 +9,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using SignalHelpdesk.Application.Abstractions.Caching;
+using SignalHelpdesk.Application.Abstractions.Demo;
 using SignalHelpdesk.Application.Abstractions.Localization;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
@@ -18,6 +19,7 @@ using SignalHelpdesk.Application.Abstractions.Sla;
 using SignalHelpdesk.Application.Abstractions.Tenancy;
 using SignalHelpdesk.Application.Behaviors;
 using SignalHelpdesk.Infrastructure.Caching;
+using SignalHelpdesk.Infrastructure.Demo;
 using SignalHelpdesk.Infrastructure.Localization;
 using SignalHelpdesk.Infrastructure.Messaging;
 using SignalHelpdesk.Infrastructure.Persistence;
@@ -65,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
         services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
+        services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
 
         services.AddMemoryCache();
         services.AddScoped<IHelpdeskRealtimeNotifier, SignalRHelpdeskRealtimeNotifier>();
@@ -171,6 +174,7 @@ public static class DependencyInjection
             .WithMetrics(metrics =>
             {
                 metrics
+                    .AddMeter(ApplicationTelemetry.MeterName)
                     .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation();
 

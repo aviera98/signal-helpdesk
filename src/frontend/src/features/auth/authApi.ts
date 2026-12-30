@@ -22,6 +22,10 @@ export function loginApi(payload: LoginPayload): Promise<AuthResponse> {
   return apiPost<AuthResponse>('/api/v1/auth/login', payload, true);
 }
 
+export function demoLoginApi(role: 'Owner' | 'Agent' | 'Requester'): Promise<AuthResponse> {
+  return apiPost<AuthResponse>('/api/v1/auth/demo-login', { role }, true);
+}
+
 export function logoutApi(refreshToken: string): Promise<void> {
   return apiPost<void>('/api/v1/auth/logout', { refreshToken }, true);
 }

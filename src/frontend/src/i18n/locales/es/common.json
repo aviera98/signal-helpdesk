@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 4 — SLA y Analítica"
+    "badge": "Etapa 5 — Listo para Producción"
   },
   "controls": {
     "languageLabel": "Seleccionar idioma de la interfaz",
@@ -77,8 +77,15 @@
     "accessDeniedBody": "Tu rol de Solicitante no tiene permisos para consultar ni administrar el equipo.",
     "readOnlyNotice": "Los Agentes pueden consultar el directorio. Solo Propietarios y Administradores pueden agregar miembros o cambiar roles."
   },
+  "demo": {
+    "title": "Demo Interactiva en 1 Clic",
+    "subtitle": "Explora Signal Demo Corp con tickets reales, políticas SLA y SignalR en vivo sin registrarte.",
+    "tip": "Tip: Abre dos pestañas (Agente y Solicitante) para probar el chat, notificaciones y presencia en tiempo real."
+  },
   "errors": {
     "generic": "Ocurrió un error inesperado. Intenta nuevamente.",
+    "RateLimit.Exceeded": "Demasiadas solicitudes. Espera unos segundos e intenta de nuevo.",
+    "Demo.Disabled": "El modo demo interactivo está deshabilitado.",
     "Auth.InvalidCredentials": "Correo o contraseña incorrectos.",
     "Auth.EmailAlreadyInUse": "Ya existe una cuenta con ese correo electrónico.",
     "Auth.UserInactive": "Tu cuenta se encuentra inactiva.",
