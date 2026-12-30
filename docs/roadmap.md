@@ -1,0 +1,126 @@
+# Plan de Desarrollo por Etapas (Living Roadmap) — Signal Helpdesk
+
+> **Documento vivo:** Este archivo registra el plan maestro de implementación de **Signal Helpdesk** y se actualiza al iniciar y completar cada etapa.
+> **Última actualización:** 2026-12-29 — Creación del repositorio y definiciones iniciales.
+
+---
+
+## Resumen de Progreso
+
+| Etapa | Nombre | Estado | Progreso |
+| :--- | :--- | :--- | :--- |
+| **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | En progreso | 35% |
+| **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Pendiente | 0% |
+| **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Pendiente | 0% |
+| **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Pendiente | 0% |
+| **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Pendiente | 0% |
+| **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Pendiente | 0% |
+| **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Pendiente | 0% |
+
+---
+
+## Detalle de Etapas y Entregables
+
+### Etapa 0 — Definición, Arquitectura, Scaffolding, Docker & CI Base
+**Objetivo:** Dejar la base del monorepo compilando, contenedorizada y verificada automáticamente en GitHub Actions desde el primer día.
+
+- [x] Crear repositorio `aviera98/signal-helpdesk` con licencia MIT, descripción y topics.
+- [x] Definir contexto de ingeniería (`PROJECT_CONTEXT.md`), arquitectura (`docs/architecture.md`), modelo de dominio (`docs/domain-model.md`) y este roadmap.
+- [ ] Validar decisiones iniciales de stack y alcance con el autor.
+- [ ] Crear solución .NET 9 (`SignalHelpdesk.sln`) con capas `Domain`, `Application`, `Infrastructure`, `Api` y proyectos de test (`UnitTests`, `IntegrationTests`).
+- [ ] Crear proyecto Frontend (`React 19 + TypeScript + Vite + Tailwind CSS + ESLint + Prettier + Vitest`).
+- [ ] Configurar `docker-compose.yml` con PostgreSQL 17, Redis 7, .NET Aspire Dashboard (OTLP), Backend y Frontend + Health Checks (`/health/live`, `/health/ready`).
+- [ ] Configurar workflow de GitHub Actions CI (`ci.yml`) ejecutando build, lint y tests en cada push/PR.
+
+**Criterio de cierre (Definition of Done):** `docker compose up --build` levanta todos los servicios saludables y el pipeline de CI pasa en verde.
+
+---
+
+### Etapa 1 — Identidad, Multi-Tenancy, Onboarding & RBAC
+**Objetivo:** Implementar aislamiento multi-tenant estricto por organización y autenticación segura con roles.
+
+- [ ] Modelar `Organization`, `User`, `OrganizationMember` (`Owner`, `Admin`, `Agent`, `Requester`) y `RefreshToken`.
+- [ ] Configurar `AppDbContext` (EF Core 9 + PostgreSQL), migración inicial y **Global Query Filters** por `OrganizationId`.
+- [ ] Implementar onboarding de organización (`POST /api/v1/auth/register-organization`), login JWT, rotación de Refresh Tokens y `/api/v1/auth/me`.
+- [ ] Implementar gestión básica de miembros de la organización y creación de usuarios de equipo/clientes.
+- [ ] Construir en Frontend: Login, Onboarding de organización, persistencia segura de sesión, interceptor de refresh token, guardas por rol y `AppShell` SaaS.
+- [ ] Tests de integración con **Testcontainers** verificando auth y aislamiento cruzado entre dos organizaciones.
+
+**Criterio de cierre:** Un usuario puede registrar su organización, invitar/crear un `Agent` y un `Requester`, iniciar sesión con cada rol y los tests demuestran aislamiento total entre tenants.
+
+---
+
+### Etapa 2 — Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría
+**Objetivo:** Entregar el flujo completo de gestión de tickets con historial auditable y separación estricta entre respuestas públicas y notas internas.
+
+- [ ] Modelar `Category`, `Ticket` (con código secuencial por tenant, ej. `SIG-1001`), `TicketComment` y `TicketActivity`.
+- [ ] Implementar máquina de estados del ticket con validaciones de transición y permisos RBAC.
+- [ ] Implementar endpoints de listado paginado con filtros múltiples (`status`, `priority`, `assignedTo`, `category`, búsqueda por texto), creación, cambio de estado/prioridad/asignación.
+- [ ] Implementar comentarios públicos y notas internas (`IsInternal = true`, ocultas a `Requester` a nivel de aplicación y query).
+- [ ] Registrar automáticamente eventos en `TicketActivity` (timeline de auditoría).
+- [ ] Construir en Frontend: Bandeja de tickets con filtros y paginación, formulario de nuevo ticket, vista de detalle con panel lateral de metadatos, pestaña de conversación (con toggle Respuesta Pública / Nota Interna para agentes) y timeline de actividad.
+- [ ] Tests unitarios de la máquina de estados y tests de integración de permisos (`Requester` nunca ve notas internas ni tickets ajenos).
+
+**Criterio de cierre:** Flujo completo de creación, asignación, conversación (pública e interna) y resolución de tickets funcionando punta a punta con tests en verde.
+
+---
+
+### Etapa 3 — Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones)
+**Objetivo:** Transformar la aplicación en una experiencia colaborativa en vivo sin recargas manuales.
+
+- [ ] Configurar SignalR con autenticación JWT y backplane de **Redis**.
+- [ ] Implementar `HelpdeskHub` con aislamiento por grupos (`org:{orgId}:staff`, `user:{userId}`, `org:{orgId}:ticket:{ticketId}`).
+- [ ] Emitir eventos en tiempo real al crear/actualizar tickets y al publicar comentarios (filtrando notas internas solo al canal de staff de la sala).
+- [ ] Implementar **Agent Collision Detection** con Redis: presencia en vivo de agentes viendo un ticket y evento *"escribiendo..."*.
+- [ ] Modelar e implementar `Notification` persistente + entrega instantánea por SignalR (campana con badge + toasts).
+- [ ] Integrar `@microsoft/signalr` en Frontend sincronizado con la caché de **TanStack Query** + indicadores visuales de conexión y avatares de agentes activos en el ticket.
+- [ ] Tests de integración validando entrega de eventos SignalR y autorización de salas por tenant/rol.
+
+**Criterio de cierre:** Dos pestañas abiertas (Cliente y Agente, o dos Agentes) ven comentarios, cambios de estado, notificaciones y presencia en tiempo real al instante.
+
+---
+
+### Etapa 4 — Motor de SLA, Background Workers & Dashboard con Caché Redis
+**Objetivo:** Agregar inteligencia operativa asíncrona y analítica de alto rendimiento.
+
+- [ ] Modelar `SlaPolicy` por organización y prioridad (con seed automático en el onboarding y pantalla de configuración para `Admin`).
+- [ ] Calcular `FirstResponseDueAt` y `ResolutionDueAt` al crear tickets y evaluar cumplimiento al responder/resolver.
+- [ ] Implementar `SlaMonitorBackgroundService` que detecta transiciones a `AtRisk` y `Breached`, audita el cambio y dispara alertas SignalR en vivo.
+- [ ] Implementar endpoint `/api/v1/dashboard/summary` (backlog abierto, % cumplimiento SLA, tickets en riesgo/vencidos, tiempo medio de resolución, distribución por prioridad/agente) cacheado en **Redis** con invalidación por eventos.
+- [ ] Construir en Frontend: Badges visuales de cuenta regresiva de SLA en cada ticket, vista de configuración de políticas SLA y Dashboard ejecutivo/operativo con gráficos.
+- [ ] Tests unitarios exhaustivos del cálculo de SLA y tests de integración del worker y caché.
+
+**Criterio de cierre:** Los tickets muestran indicadores SLA dinámicos, el worker dispara alertas en vivo ante vencimientos y el dashboard carga métricas cacheadas desde Redis.
+
+---
+
+### Etapa 5 — Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E
+**Objetivo:** Elevar la calidad operacional y hacer que el proyecto brille inmediatamente ante cualquier evaluador técnico.
+
+- [ ] Configurar **Serilog** estructurado (con `CorrelationId` y `OrganizationId` enriquecidos) + **OpenTelemetry** (trazas de ASP.NET Core, EF Core, Redis y métricas custom de negocio `tickets_created_total`, `sla_breaches_total`).
+- [ ] Agregar Rate Limiting, cabeceras de seguridad y revisión completa de `ProblemDetails`.
+- [ ] Implementar **Seeder de Organización Demo** + **1-Click Demo Login** en la pantalla de inicio (*"Entrar como Admin"*, *"Entrar como Agent"*, *"Entrar como Customer"*) con datos realistas para probar el sistema sin registrarse.
+- [ ] Crear tests E2E críticos con **Playwright** validando interacción en tiempo real entre dos contextos de navegador simultáneos.
+
+**Criterio de cierre:** Trazas y métricas visibles en Aspire Dashboard, modo demo 1-click operativo y suite E2E pasando en CI.
+
+---
+
+### Etapa 6 — Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio
+**Objetivo:** Publicar `signal-helpdesk` en internet con URL pública funcional y documentación lista para entrevistas.
+
+- [ ] Preparar Dockerfile multi-stage optimizado de producción para API y configuración de despliegue Frontend.
+- [ ] Desplegar PostgreSQL (Neon), Redis (Upstash), Backend con WebSockets (Render / Fly.io / Azure Container Apps) y Frontend (Vercel / Cloudflare Pages).
+- [ ] Configurar GitHub Actions CD y health-check post-deploy.
+- [ ] Actualizar `README.md` con link a la Demo en Vivo, capturas/GIFs de tiempo real, diagrama de arquitectura final y guía de decisiones técnicas (*ADR summary*).
+- [ ] Actualizar el Profile README (`aviera98/aviera98`) destacando `signal-helpdesk` con su demo pública.
+
+**Criterio de cierre:** Aplicación accesible públicamente por HTTPS con WebSockets/SignalR funcionando en producción.
+
+---
+
+## Bitácora de Actualizaciones
+
+| Fecha | Etapa | Cambio registrado |
+| :--- | :--- | :--- |
+| 2026-12-29 | Etapa 0 | Creación del repositorio `signal-helpdesk`, definición de arquitectura, modelo de dominio y roadmap de 7 etapas. |
