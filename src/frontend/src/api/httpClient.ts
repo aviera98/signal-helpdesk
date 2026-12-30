@@ -154,3 +154,7 @@ export function apiPost<TResponse>(
 export function apiPatch<TResponse>(path: string, body: unknown): Promise<TResponse> {
   return apiRequest<TResponse>(path, { method: 'PATCH', body });
 }
+
+export function apiPut<TResponse>(path: string, body: unknown): Promise<TResponse> {
+  return apiRequest<TResponse>(path, { method: 'PUT', body });
+}

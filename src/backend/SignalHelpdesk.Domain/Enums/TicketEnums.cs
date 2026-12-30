@@ -17,6 +17,14 @@ public enum TicketPriority
     Critical = 3
 }
 
+public enum SlaStatus
+{
+    OnTrack = 0,
+    AtRisk = 1,
+    Breached = 2,
+    Met = 3
+}
+
 public enum TicketActivityType
 {
     Created = 0,
@@ -25,5 +33,7 @@ public enum TicketActivityType
     Assigned = 3,
     Unassigned = 4,
     CommentAdded = 5,
-    InternalNoteAdded = 6
+    InternalNoteAdded = 6,
+    SlaAtRisk = 7,
+    SlaBreached = 8
 }

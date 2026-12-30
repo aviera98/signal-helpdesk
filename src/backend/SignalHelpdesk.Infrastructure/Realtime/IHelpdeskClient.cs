@@ -19,4 +19,6 @@ public interface IHelpdeskClient
     Task NotificationReceived(NotificationDto notification);
     Task TicketPresenceUpdated(TicketPresenceUpdatedPayload payload);
     Task UserTyping(TicketTypingPayload payload);
+    Task SlaAlert(TicketSlaAlertRealtimePayload payload);
+    Task DashboardInvalidated();
 }

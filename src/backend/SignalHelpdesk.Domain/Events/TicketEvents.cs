@@ -36,3 +36,11 @@ public sealed record TicketCommentAddedDomainEvent(
     Guid AuthorId,
     bool IsInternal,
     DateTimeOffset OccurredOnUtc) : IDomainEvent;
+
+public sealed record TicketSlaStatusChangedDomainEvent(
+    Guid OrganizationId,
+    Guid TicketId,
+    string Code,
+    SlaStatus PreviousStatus,
+    SlaStatus NewStatus,
+    DateTimeOffset OccurredOnUtc) : IDomainEvent;

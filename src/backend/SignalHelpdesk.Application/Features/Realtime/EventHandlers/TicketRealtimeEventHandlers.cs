@@ -1,18 +1,24 @@
+using SignalHelpdesk.Application.Abstractions.Caching;
 using SignalHelpdesk.Application.Abstractions.Messaging;
 using SignalHelpdesk.Application.Abstractions.Persistence;
 using SignalHelpdesk.Application.Abstractions.Realtime;
 using SignalHelpdesk.Application.Features.Notifications;
+using SignalHelpdesk.Domain.Authorization;
 using SignalHelpdesk.Domain.Entities;
+using SignalHelpdesk.Domain.Enums;
 using SignalHelpdesk.Domain.Events;
 
 namespace SignalHelpdesk.Application.Features.Realtime.EventHandlers;
 
 internal sealed class TicketCreatedRealtimeEventHandler(
+    ICacheService cacheService,
     IHelpdeskRealtimeNotifier realtimeNotifier)
     : IDomainEventHandler<TicketCreatedDomainEvent>
 {
-    public Task HandleAsync(TicketCreatedDomainEvent domainEvent, CancellationToken cancellationToken = default) =>
-        realtimeNotifier.NotifyTicketCreatedAsync(
+    public async Task HandleAsync(TicketCreatedDomainEvent domainEvent, CancellationToken cancellationToken = default)
+    {
+        await cacheService.RemoveAsync(CacheKeys.DashboardSummary(domainEvent.OrganizationId), cancellationToken);
+        await realtimeNotifier.NotifyTicketCreatedAsync(
             domainEvent.OrganizationId,
             new TicketCreatedRealtimePayload(
                 domainEvent.TicketId,
@@ -21,12 +27,15 @@ internal sealed class TicketCreatedRealtimeEventHandler(
                 domainEvent.Priority.ToString(),
                 domainEvent.OccurredOnUtc),
             cancellationToken);
+        await realtimeNotifier.NotifyDashboardInvalidatedAsync(domainEvent.OrganizationId, cancellationToken);
+    }
 }
 
 internal sealed class TicketStatusChangedRealtimeEventHandler(
     ITicketRepository ticketRepository,
     INotificationRepository notificationRepository,
     IUnitOfWork unitOfWork,
+    ICacheService cacheService,
     IHelpdeskRealtimeNotifier realtimeNotifier)
     : IDomainEventHandler<TicketStatusChangedDomainEvent>
 {
@@ -34,6 +43,7 @@ internal sealed class TicketStatusChangedRealtimeEventHandler(
         TicketStatusChangedDomainEvent domainEvent,
         CancellationToken cancellationToken = default)
     {
+        await cacheService.RemoveAsync(CacheKeys.DashboardSummary(domainEvent.OrganizationId), cancellationToken);
         await realtimeNotifier.NotifyTicketUpdatedAsync(
             domainEvent.OrganizationId,
             domainEvent.TicketId,
@@ -45,6 +55,7 @@ internal sealed class TicketStatusChangedRealtimeEventHandler(
                 null,
                 domainEvent.OccurredOnUtc),
             cancellationToken);
+        await realtimeNotifier.NotifyDashboardInvalidatedAsync(domainEvent.OrganizationId, cancellationToken);
 
         var ticket = await ticketRepository.GetByIdForCurrentTenantAsync(domainEvent.TicketId, cancellationToken);
         if (ticket is not null && ticket.RequesterId != domainEvent.ActorId)
@@ -73,6 +84,7 @@ internal sealed class TicketAssignedRealtimeEventHandler(
     ITicketRepository ticketRepository,
     INotificationRepository notificationRepository,
     IUnitOfWork unitOfWork,
+    ICacheService cacheService,
     IHelpdeskRealtimeNotifier realtimeNotifier)
     : IDomainEventHandler<TicketAssignedDomainEvent>
 {
@@ -80,6 +92,7 @@ internal sealed class TicketAssignedRealtimeEventHandler(
         TicketAssignedDomainEvent domainEvent,
         CancellationToken cancellationToken = default)
     {
+        await cacheService.RemoveAsync(CacheKeys.DashboardSummary(domainEvent.OrganizationId), cancellationToken);
         await realtimeNotifier.NotifyTicketUpdatedAsync(
             domainEvent.OrganizationId,
             domainEvent.TicketId,
@@ -91,6 +104,7 @@ internal sealed class TicketAssignedRealtimeEventHandler(
                 domainEvent.AssignedAgentId,
                 domainEvent.OccurredOnUtc),
             cancellationToken);
+        await realtimeNotifier.NotifyDashboardInvalidatedAsync(domainEvent.OrganizationId, cancellationToken);
 
         if (domainEvent.AssignedAgentId.HasValue && domainEvent.AssignedAgentId.Value != domainEvent.ActorId)
         {
@@ -141,7 +155,6 @@ internal sealed class TicketCommentAddedRealtimeEventHandler(
                 domainEvent.OccurredOnUtc),
             cancellationToken);
 
-        // Internal notes never notify requesters.
         if (domainEvent.IsInternal)
         {
             return;
@@ -181,6 +194,71 @@ internal sealed class TicketCommentAddedRealtimeEventHandler(
                 recipientId.Value,
                 NotificationDto.FromEntity(notification),
                 cancellationToken);
+        }
+    }
+}
+
+internal sealed class TicketSlaStatusChangedRealtimeEventHandler(
+    IOrganizationMemberRepository memberRepository,
+    INotificationRepository notificationRepository,
+    IUnitOfWork unitOfWork,
+    ICacheService cacheService,
+    IHelpdeskRealtimeNotifier realtimeNotifier)
+    : IDomainEventHandler<TicketSlaStatusChangedDomainEvent>
+{
+    public async Task HandleAsync(
+        TicketSlaStatusChangedDomainEvent domainEvent,
+        CancellationToken cancellationToken = default)
+    {
+        await cacheService.RemoveAsync(CacheKeys.DashboardSummary(domainEvent.OrganizationId), cancellationToken);
+        await realtimeNotifier.NotifyDashboardInvalidatedAsync(domainEvent.OrganizationId, cancellationToken);
+
+        if (domainEvent.NewStatus is not (SlaStatus.AtRisk or SlaStatus.Breached))
+        {
+            return;
+        }
+
+        await realtimeNotifier.NotifySlaAlertAsync(
+            domainEvent.OrganizationId,
+            new TicketSlaAlertRealtimePayload(
+                domainEvent.TicketId,
+                domainEvent.Code,
+                domainEvent.NewStatus.ToString(),
+                domainEvent.OccurredOnUtc),
+            cancellationToken);
+
+        var staffMembers = (await memberRepository.GetAllForCurrentTenantAsync(cancellationToken))
+            .Where(m => SystemRoles.Staff.Contains(m.Role, StringComparer.Ordinal))
+            .ToArray();
+
+        var notifType = domainEvent.NewStatus == SlaStatus.Breached ? "SlaBreached" : "SlaAtRisk";
+        var createdNotifications = new List<Notification>();
+
+        foreach (var member in staffMembers)
+        {
+            var notification = Notification.Create(
+                domainEvent.OrganizationId,
+                member.UserId,
+                domainEvent.TicketId,
+                notifType,
+                $"{domainEvent.Code} — SLA {domainEvent.NewStatus}",
+                $"Ticket {domainEvent.Code} transitioned to SLA status {domainEvent.NewStatus}.",
+                domainEvent.OccurredOnUtc);
+
+            notificationRepository.Add(notification);
+            createdNotifications.Add(notification);
+        }
+
+        if (createdNotifications.Count > 0)
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            foreach (var n in createdNotifications)
+            {
+                await realtimeNotifier.NotifyUserAsync(
+                    n.RecipientUserId,
+                    NotificationDto.FromEntity(n),
+                    cancellationToken);
+            }
         }
     }
 }

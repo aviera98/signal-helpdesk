@@ -54,4 +54,15 @@ internal sealed class SignalRHelpdeskRealtimeNotifier(
         NotificationDto notification,
         CancellationToken cancellationToken = default) =>
         hubContext.Clients.Group(HelpdeskHubGroups.User(userId)).NotificationReceived(notification);
+
+    public Task NotifySlaAlertAsync(
+        Guid organizationId,
+        TicketSlaAlertRealtimePayload payload,
+        CancellationToken cancellationToken = default) =>
+        hubContext.Clients.Group(HelpdeskHubGroups.OrgStaff(organizationId)).SlaAlert(payload);
+
+    public Task NotifyDashboardInvalidatedAsync(
+        Guid organizationId,
+        CancellationToken cancellationToken = default) =>
+        hubContext.Clients.Group(HelpdeskHubGroups.OrgStaff(organizationId)).DashboardInvalidated();
 }

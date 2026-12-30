@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { createTicketApi, getCategoriesApi, getTicketsApi } from '@/features/tickets/ticketsApi';
 import {
+  type SlaStatus,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   type TicketPriority,
@@ -56,6 +57,18 @@ export function priorityBadgeVariant(priority: TicketPriority) {
       return 'secondary' as const;
     case 'Low':
       return 'outline' as const;
+  }
+}
+
+export function slaBadgeVariant(slaStatus: SlaStatus) {
+  switch (slaStatus) {
+    case 'Breached':
+      return 'destructive' as const;
+    case 'AtRisk':
+      return 'warning' as const;
+    case 'Met':
+    case 'OnTrack':
+      return 'success' as const;
   }
 }
 
@@ -325,6 +338,7 @@ export function TicketsPage() {
                     <th className="px-5 py-3 font-medium">{t('tickets.colTitle')}</th>
                     <th className="px-5 py-3 font-medium">{t('tickets.colStatus')}</th>
                     <th className="px-5 py-3 font-medium">{t('tickets.colPriority')}</th>
+                    <th className="px-5 py-3 font-medium">{t('tickets.colSla')}</th>
                     <th className="px-5 py-3 font-medium">{t('tickets.colAssignee')}</th>
                   </tr>
                 </thead>
@@ -357,6 +371,11 @@ export function TicketsPage() {
                       <td className="px-5 py-3.5">
                         <Badge variant={priorityBadgeVariant(ticket.priority)}>
                           {t(`tickets.priorities.${ticket.priority}`)}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge variant={slaBadgeVariant(ticket.slaStatus)}>
+                          {t(`tickets.slaStatuses.${ticket.slaStatus}`)}
                         </Badge>
                       </td>
                       <td className="px-5 py-3.5 text-muted-foreground">

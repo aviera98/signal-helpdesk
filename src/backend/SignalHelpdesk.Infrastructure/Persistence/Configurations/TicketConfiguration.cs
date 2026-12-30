@@ -18,6 +18,8 @@ internal sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(t => t.Description).IsRequired().HasMaxLength(4000);
         builder.Property(t => t.Status).HasConversion<string>().IsRequired().HasMaxLength(32);
         builder.Property(t => t.Priority).HasConversion<string>().IsRequired().HasMaxLength(32);
+        builder.Property(t => t.SlaStatus).HasConversion<string>().IsRequired().HasMaxLength(32);
+        builder.Property(t => t.SlaAtRiskThresholdPercent).IsRequired().HasDefaultValue(80);
         builder.Property(t => t.RequesterId).IsRequired();
         builder.Property(t => t.CreatedAtUtc).IsRequired();
         builder.Property(t => t.UpdatedAtUtc).IsRequired();

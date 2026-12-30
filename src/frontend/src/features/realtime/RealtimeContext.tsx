@@ -99,6 +99,15 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ['tickets'] });
     });
 
+    connection.on('DashboardInvalidated', () => {
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    });
+
+    connection.on('SlaAlert', () => {
+      void queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    });
+
     connection.on('TicketUpdated', (payload: TicketUpdatedRealtimePayload) => {
       void queryClient.invalidateQueries({ queryKey: ['tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['ticket', payload.ticketId] });

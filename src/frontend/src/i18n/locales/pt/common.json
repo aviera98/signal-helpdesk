@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 3 — Tempo Real SignalR"
+    "badge": "Etapa 4 — SLA e Analítica"
   },
   "controls": {
     "languageLabel": "Selecionar idioma da interface",
@@ -19,7 +19,7 @@
     "overview": "Visão Geral",
     "tickets": "Chamados",
     "team": "Equipe e Membros",
-    "slaSoon": "Políticas de SLA (Etapa 4)",
+    "sla": "Políticas de SLA",
     "signOut": "Sair",
     "organization": "Organização"
   },
@@ -129,6 +129,7 @@
     "colTitle": "Assunto",
     "colStatus": "Status",
     "colPriority": "Prioridade",
+    "colSla": "SLA",
     "colAssignee": "Responsável",
     "unassigned": "Não atribuído",
     "pagination": "Página {{page}} de {{totalPages}} ({{totalCount}} no total)",
@@ -149,6 +150,7 @@
     "requesterLabel": "Solicitante",
     "createdAtLabel": "Criado em",
     "firstResponseLabel": "Primeira resposta",
+    "slaDueLabel": "Prazo SLA resolução",
     "systemActor": "Sistema",
     "statuses": {
       "Open": "Aberto",
@@ -163,6 +165,12 @@
       "High": "Alta",
       "Critical": "Crítica"
     },
+    "slaStatuses": {
+      "OnTrack": "No Prazo",
+      "AtRisk": "Em Risco",
+      "Breached": "Violado",
+      "Met": "Cumprido"
+    },
     "activities": {
       "Created": "criou este chamado",
       "StatusChanged": "atualizou o status",
@@ -170,8 +178,39 @@
       "Assigned": "atribuiu um agente",
       "Unassigned": "removeu a atribuição",
       "CommentAdded": "enviou uma resposta pública",
-      "InternalNoteAdded": "adicionou uma nota interna"
+      "InternalNoteAdded": "adicionou uma nota interna",
+      "SlaAtRisk": "sinalizou o SLA como Em Risco",
+      "SlaBreached": "sinalizou o SLA como Violado"
     }
+  },
+  "dashboard": {
+    "cacheHit": "Cache (Redis)",
+    "cacheFresh": "Consulta ao vivo",
+    "activeBacklog": "Backlog Ativo",
+    "totalTicketsCount": "{{count}} chamados no total",
+    "slaCompliance": "Conformidade de SLA",
+    "slaMetCount": "{{count}} resolvidos no prazo",
+    "slaAlerts": "Alertas de SLA",
+    "slaBreakdown": "{{atRisk}} em risco · {{breached}} violados",
+    "mttr": "Resolução Média (MTTR)",
+    "resolvedCount": "{{count}} resolvidos/fechados",
+    "byPriorityTitle": "Chamados por Prioridade",
+    "agentWorkloadTitle": "Carga Ativa por Agente",
+    "noAssignedTickets": "Nenhum chamado ativo atribuído no momento."
+  },
+  "sla": {
+    "title": "Políticas de SLA",
+    "subtitle": "Configure metas de primeira resposta e resolução por prioridade para sua organização.",
+    "readOnlyNotice": "Agentes podem consultar as políticas de SLA. Apenas Proprietários e Administradores podem alterá-las.",
+    "cardTitle": "Metas por Prioridade",
+    "cardSubtitle": "O worker em segundo plano avalia chamados ativos a cada 60 segundos e dispara alertas ao vivo.",
+    "loading": "Carregando políticas de SLA...",
+    "firstResponseCol": "Primeira Resposta (min)",
+    "resolutionCol": "Resolução (min)",
+    "thresholdCol": "Alerta Em Risco (%)",
+    "saveButton": "Salvar políticas de SLA",
+    "saving": "Salvando...",
+    "savedSuccess": "Políticas de SLA atualizadas com sucesso."
   },
   "realtime": {
     "status": {

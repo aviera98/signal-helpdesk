@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 3 — Tiempo Real SignalR"
+    "badge": "Etapa 4 — SLA y Analítica"
   },
   "controls": {
     "languageLabel": "Seleccionar idioma de la interfaz",
@@ -19,7 +19,7 @@
     "overview": "Resumen",
     "tickets": "Tickets",
     "team": "Equipo y Miembros",
-    "slaSoon": "Políticas SLA (Etapa 4)",
+    "sla": "Políticas SLA",
     "signOut": "Cerrar sesión",
     "organization": "Organización"
   },
@@ -129,6 +129,7 @@
     "colTitle": "Asunto",
     "colStatus": "Estado",
     "colPriority": "Prioridad",
+    "colSla": "SLA",
     "colAssignee": "Asignado",
     "unassigned": "Sin asignar",
     "pagination": "Página {{page}} de {{totalPages}} ({{totalCount}} en total)",
@@ -149,6 +150,7 @@
     "requesterLabel": "Solicitante",
     "createdAtLabel": "Creado",
     "firstResponseLabel": "Primera respuesta",
+    "slaDueLabel": "Vencimiento SLA resolución",
     "systemActor": "Sistema",
     "statuses": {
       "Open": "Abierto",
@@ -163,6 +165,12 @@
       "High": "Alta",
       "Critical": "Crítica"
     },
+    "slaStatuses": {
+      "OnTrack": "En Tiempo",
+      "AtRisk": "En Riesgo",
+      "Breached": "Vencido",
+      "Met": "Cumplido"
+    },
     "activities": {
       "Created": "creó este ticket",
       "StatusChanged": "actualizó el estado",
@@ -170,8 +178,39 @@
       "Assigned": "asignó un agente",
       "Unassigned": "quitó la asignación",
       "CommentAdded": "publicó una respuesta",
-      "InternalNoteAdded": "agregó una nota interna"
+      "InternalNoteAdded": "agregó una nota interna",
+      "SlaAtRisk": "marcó el SLA como En Riesgo",
+      "SlaBreached": "marcó el SLA como Vencido"
     }
+  },
+  "dashboard": {
+    "cacheHit": "Caché (Redis)",
+    "cacheFresh": "Consulta en vivo",
+    "activeBacklog": "Backlog Activo",
+    "totalTicketsCount": "{{count}} tickets en total",
+    "slaCompliance": "Cumplimiento SLA",
+    "slaMetCount": "{{count}} resueltos en tiempo",
+    "slaAlerts": "Alertas SLA",
+    "slaBreakdown": "{{atRisk}} en riesgo · {{breached}} vencidos",
+    "mttr": "Resolución Promedio (MTTR)",
+    "resolvedCount": "{{count}} resueltos/cerrados",
+    "byPriorityTitle": "Tickets por Prioridad",
+    "agentWorkloadTitle": "Carga Activa por Agente",
+    "noAssignedTickets": "No hay tickets activos asignados actualmente."
+  },
+  "sla": {
+    "title": "Políticas de SLA",
+    "subtitle": "Configura metas de primera respuesta y resolución por prioridad para tu organización.",
+    "readOnlyNotice": "Los Agentes pueden consultar las políticas SLA. Solo Propietarios y Administradores pueden editarlas.",
+    "cardTitle": "Metas por Prioridad",
+    "cardSubtitle": "El worker en segundo plano evalúa tickets activos cada 60 segundos y emite alertas en vivo.",
+    "loading": "Cargando políticas SLA...",
+    "firstResponseCol": "Primera Respuesta (min)",
+    "resolutionCol": "Resolución (min)",
+    "thresholdCol": "Alerta En Riesgo (%)",
+    "saveButton": "Guardar políticas SLA",
+    "saving": "Guardando...",
+    "savedSuccess": "Políticas SLA actualizadas correctamente."
   },
   "realtime": {
     "status": {

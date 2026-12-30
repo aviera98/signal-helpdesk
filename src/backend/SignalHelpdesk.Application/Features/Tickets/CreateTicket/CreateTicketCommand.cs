@@ -42,6 +42,7 @@ internal sealed class CreateTicketCommandHandler(
     ICurrentUser currentUser,
     IOrganizationRepository organizationRepository,
     ICategoryRepository categoryRepository,
+    ISlaPolicyRepository slaPolicyRepository,
     ITicketRepository ticketRepository,
     IUnitOfWork unitOfWork)
     : ICommandHandler<CreateTicketCommand, TicketDetailDto>
@@ -82,6 +83,12 @@ internal sealed class CreateTicketCommandHandler(
             command.CategoryId,
             currentUser.UserId.Value,
             utcNow);
+
+        var slaPolicy = await slaPolicyRepository.GetByPriorityForCurrentTenantAsync(command.Priority, cancellationToken);
+        if (slaPolicy is not null)
+        {
+            ticket.ApplySlaPolicy(slaPolicy);
+        }
 
         var activity = TicketActivity.Create(
             organization.Id,
