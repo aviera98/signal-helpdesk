@@ -21,6 +21,19 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Category", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("ColorHex").IsRequired().HasMaxLength(16).HasColumnType("character varying(16)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<Guid>("OrganizationId").HasColumnType("uuid");
+
+                    b.HasKey("Id");
+                    b.HasIndex("OrganizationId", "Name").IsUnique();
+                    b.ToTable("categories", (string)null);
+                });
+
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Organization", b =>
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
@@ -66,6 +79,69 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Ticket", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<Guid?>("AssignedAgentId").HasColumnType("uuid");
+                    b.Property<Guid?>("CategoryId").HasColumnType("uuid");
+                    b.Property<DateTimeOffset?>("ClosedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Code").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(4000).HasColumnType("character varying(4000)");
+                    b.Property<DateTimeOffset?>("FirstRespondedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<Guid>("OrganizationId").HasColumnType("uuid");
+                    b.Property<string>("Priority").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<Guid>("RequesterId").HasColumnType("uuid");
+                    b.Property<DateTimeOffset?>("ResolvedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+                    b.HasIndex("AssignedAgentId");
+                    b.HasIndex("CategoryId");
+                    b.HasIndex("RequesterId");
+                    b.HasIndex("OrganizationId", "AssignedAgentId");
+                    b.HasIndex("OrganizationId", "Code").IsUnique();
+                    b.HasIndex("OrganizationId", "RequesterId");
+                    b.HasIndex("OrganizationId", "Status", "Priority");
+                    b.ToTable("tickets", (string)null);
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.TicketActivity", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("ActivityType").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<Guid?>("ActorId").HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("MetadataJson").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<Guid>("OrganizationId").HasColumnType("uuid");
+                    b.Property<Guid>("TicketId").HasColumnType("uuid");
+
+                    b.HasKey("Id");
+                    b.HasIndex("ActorId");
+                    b.HasIndex("TicketId");
+                    b.HasIndex("OrganizationId", "TicketId", "CreatedAtUtc");
+                    b.ToTable("ticket_activities", (string)null);
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.TicketComment", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<Guid>("AuthorId").HasColumnType("uuid");
+                    b.Property<string>("Body").IsRequired().HasMaxLength(4000).HasColumnType("character varying(4000)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("IsInternal").HasColumnType("boolean");
+                    b.Property<Guid>("OrganizationId").HasColumnType("uuid");
+                    b.Property<Guid>("TicketId").HasColumnType("uuid");
+
+                    b.HasKey("Id");
+                    b.HasIndex("AuthorId");
+                    b.HasIndex("TicketId");
+                    b.HasIndex("OrganizationId", "TicketId", "CreatedAtUtc");
+                    b.ToTable("ticket_comments", (string)null);
+                });
+
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
@@ -78,6 +154,15 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
                     b.HasIndex("Email").IsUnique();
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Category", b =>
+                {
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.OrganizationMember", b =>
@@ -109,11 +194,76 @@ namespace SignalHelpdesk.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Organization", b =>
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Ticket", b =>
                 {
-                    b.Navigation("Members");
+                    b.HasOne("SignalHelpdesk.Domain.Entities.User", "AssignedAgent")
+                        .WithMany()
+                        .HasForeignKey("AssignedAgentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SignalHelpdesk.Domain.Entities.User", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedAgent");
+                    b.Navigation("Category");
+                    b.Navigation("Requester");
                 });
 
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.TicketActivity", b =>
+                {
+                    b.HasOne("SignalHelpdesk.Domain.Entities.User", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Activities")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.TicketComment", b =>
+                {
+                    b.HasOne("SignalHelpdesk.Domain.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SignalHelpdesk.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Comments")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Organization", b => { b.Navigation("Members"); });
+            modelBuilder.Entity("SignalHelpdesk.Domain.Entities.Ticket", b =>
+                {
+                    b.Navigation("Activities");
+                    b.Navigation("Comments");
+                });
             modelBuilder.Entity("SignalHelpdesk.Domain.Entities.User", b =>
                 {
                     b.Navigation("Memberships");

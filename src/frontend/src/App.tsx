@@ -4,6 +4,8 @@ import { LoginPage } from '@/pages/LoginPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { RegisterOrganizationPage } from '@/pages/RegisterOrganizationPage';
 import { TeamMembersPage } from '@/pages/TeamMembersPage';
+import { TicketDetailPage } from '@/pages/TicketDetailPage';
+import { TicketsPage } from '@/pages/TicketsPage';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RoleGuard } from '@/routes/RoleGuard';
 import { STAFF_ROLES } from '@/types/auth';
@@ -22,6 +24,8 @@ export function App() {
         }
       >
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/tickets" element={<TicketsPage />} />
+        <Route path="/tickets/:ticketId" element={<TicketDetailPage />} />
         <Route
           path="/team"
           element={

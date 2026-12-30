@@ -11,8 +11,8 @@
 | :--- | :--- | :--- | :--- |
 | **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | Completada | 100% |
 | **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Completada | 100% |
-| **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Siguiente | 0% |
-| **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Pendiente | 0% |
+| **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Completada | 100% |
+| **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Siguiente | 0% |
 | **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Pendiente | 0% |
 | **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Pendiente | 0% |
 | **Etapa 6** | Despliegue Cloud ("Producción Real") & Pulido Final de Portfolio | Pendiente | 0% |
@@ -53,13 +53,13 @@
 ### Etapa 2 — Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría
 **Objetivo:** Entregar el flujo completo de gestión de tickets con historial auditable y separación estricta entre respuestas públicas y notas internas.
 
-- [ ] Modelar `Category`, `Ticket` (con código secuencial por tenant, ej. `SIG-1001`), `TicketComment` y `TicketActivity`.
-- [ ] Implementar máquina de estados del ticket con validaciones de transición y permisos RBAC.
-- [ ] Implementar endpoints de listado paginado con filtros múltiples (`status`, `priority`, `assignedTo`, `category`, búsqueda por texto), creación, cambio de estado/prioridad/asignación.
-- [ ] Implementar comentarios públicos y notas internas (`IsInternal = true`, ocultas a `Requester` a nivel de aplicación y query).
-- [ ] Registrar automáticamente eventos en `TicketActivity` (timeline de auditoría).
-- [ ] Construir en Frontend: Bandeja de tickets con filtros y paginación, formulario de nuevo ticket, vista de detalle con panel lateral de metadatos, pestaña de conversación (con toggle Respuesta Pública / Nota Interna para agentes) y timeline de actividad.
-- [ ] Tests unitarios de la máquina de estados y tests de integración de permisos (`Requester` nunca ve notas internas ni tickets ajenos).
+- [x] Modelar `Category`, `Ticket` (con código secuencial por tenant `SIG-1001`), `TicketComment` y `TicketActivity` + migración PostgreSQL (`AddCoreHelpdeskTickets`) y Global Query Filters fail-closed.
+- [x] Implementar máquina de estados del ticket (`Open` → `InProgress` → `WaitingOnCustomer` → `Resolved` → `Closed`) con validaciones de transición, permisos RBAC y auto-reapertura desde `WaitingOnCustomer` cuando responde el solicitante.
+- [x] Implementar endpoints de listado paginado con filtros múltiples (`status`, `priority`, `assignedAgentId`, `categoryId`, búsqueda por texto), creación, cambio de estado/prioridad/asignación y categorías default en onboarding.
+- [x] Implementar comentarios públicos y notas internas (`IsInternal = true`, filtradas en SQL y ocultas a `Requester` tanto en comentarios como en el timeline de auditoría).
+- [x] Registrar automáticamente eventos en `TicketActivity` (timeline de auditoría).
+- [x] Construir en Frontend: Bandeja de tickets con filtros y paginación (`TicketsPage`), formulario de nuevo ticket, vista de detalle (`TicketDetailPage`) con panel lateral de metadatos, toggle Respuesta Pública / Nota Interna para Staff y timeline de auditoría en los 4 idiomas (`en`, `es`, `pt`, `zh-CN`).
+- [x] Tests unitarios de la máquina de estados y tests de integración de permisos (`Requester` nunca ve notas internas ni tickets ajenos, y Org B nunca accede a tickets de Org A).
 
 **Criterio de cierre:** Flujo completo de creación, asignación, conversación (pública e interna) y resolución de tickets funcionando punta a punta con tests en verde.
 
@@ -127,3 +127,4 @@
 | 2026-12-29 | Etapa 0 | Decisiones arquitectónicas confirmadas: PostgreSQL 17, CQRS puro propio con Decorators (`B2`), UI con Tailwind + `shadcn/ui` (Dark/Light) e internacionalización extensible (`en`, `es`, `pt`, `zh-CN`). |
 | 2026-12-29 | Etapa 0 | **Etapa 0 completada:** Scaffolding `.NET 9` (19 tests pasando) + `React 19` (lint, typecheck, Vitest 4 idiomas + Dark/Light y build pasando), `docker-compose.yml` con Aspire OTLP y workflow `ci.yml`. |
 | 2026-12-29 | Etapa 1 | **Etapa 1 completada:** Identidad JWT + rotación de Refresh Tokens con detección de reuso, Multi-Tenancy fail-closed (EF Core Global Query Filters + migración PostgreSQL 17), RBAC (`Owner`/`Admin`/`Agent`/`Requester`), gestión de miembros y Frontend Auth/AppShell/Equipo en 4 idiomas (`en`, `es`, `pt`, `zh-CN`). CI ampliado con PostgreSQL 17 real. |
+| 2026-12-29 | Etapa 2 | **Etapa 2 completada:** Core Helpdesk (`Category`, `Ticket` `SIG-1001`, máquina de estados RBAC, `TicketComment` con aislamiento SQL de notas internas y `TicketActivity`), migración `AddCoreHelpdeskTickets`, bandeja paginada/filtrable + vista detalle en Frontend (4 idiomas) y 30 tests backend + 4 suites frontend en verde. |
