@@ -1,12 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
+import { AuthProvider } from '@/features/auth/AuthContext';
+import { saveAuthSession } from '@/features/auth/authStorage';
 import i18n from '@/i18n';
 import { ThemeProvider } from '@/providers/ThemeProvider';
+import type { AuthResponse } from '@/types/auth';
 
-function renderApp() {
+function renderWithRouter(initialEntries: string[] = ['/']) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -14,80 +18,130 @@ function renderApp() {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    </QueryClientProvider>,
+    <MemoryRouter initialEntries={initialEntries}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
-describe('Signal Helpdesk Stage 0 App', () => {
+describe('Signal Helpdesk Stage 1 — Auth, RBAC, Theme & 4-Locale i18n', () => {
   beforeEach(async () => {
     window.localStorage.clear();
+    vi.restoreAllMocks();
     await i18n.changeLanguage('en');
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          service: 'Signal Helpdesk API',
-          version: '0.1.0-stage0',
-          environment: 'Test',
-          architecturePattern: 'Clean Architecture + Custom CQRS (Zero-Mediator)',
-          activeLocale: 'en',
-          supportedLocales: ['en', 'es', 'pt', 'zh-CN'],
-          timestampUtc: new Date().toISOString(),
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      ),
-    );
   });
 
-  it('switches dynamically across English, Spanish, Portuguese, and Mandarin Chinese', async () => {
+  it('redirects unauthenticated users to /login and switches across all 4 locales + dark/light theme', async () => {
     const user = userEvent.setup();
-    renderApp();
+    renderWithRouter(['/']);
 
-    expect(
-      screen.getByRole('heading', {
-        name: /Collaborative incident & support operations built for scale/i,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Sign in to Signal Helpdesk')).toBeInTheDocument();
 
     const languageSelect = screen.getByRole('combobox');
 
     await user.selectOptions(languageSelect, 'es');
-    expect(
-      screen.getByRole('heading', {
-        name: /Operaciones colaborativas de soporte e incidentes listas para escalar/i,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Iniciar sesión en Signal Helpdesk')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('es');
 
     await user.selectOptions(languageSelect, 'pt');
-    expect(
-      screen.getByRole('heading', {
-        name: /Operações colaborativas de suporte e incidentes prontas para escalar/i,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Entrar no Signal Helpdesk')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('pt');
 
     await user.selectOptions(languageSelect, 'zh-CN');
-    expect(
-      screen.getByRole('heading', {
-        name: /面向高扩展场景的实时工单与事件协作中心/i,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('登录 Signal Helpdesk')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('zh-CN');
-  });
-
-  it('toggles between dark and light theme modes', async () => {
-    const user = userEvent.setup();
-    renderApp();
 
     const initialIsDark = document.documentElement.classList.contains('dark');
-    const toggleButton = screen.getByRole('button', { name: /Toggle color theme/i });
-
-    await user.click(toggleButton);
-
+    await user.click(screen.getByRole('button', { name: /切换颜色主题/i }));
     expect(document.documentElement.classList.contains('dark')).toBe(!initialIsDark);
+  });
+
+  it('blocks Requester role from accessing /team via RoleGuard', async () => {
+    const requesterSession: AuthResponse = {
+      accessToken: 'fake-access-token',
+      accessTokenExpiresAtUtc: new Date(Date.now() + 60_000).toISOString(),
+      refreshToken: 'fake-refresh-token',
+      user: {
+        id: 'u-req',
+        email: 'customer@acme.test',
+        fullName: 'Casey Customer',
+        role: 'Requester',
+        organization: { id: 'org-1', name: 'Acme Ops', slug: 'acme-ops' },
+      },
+    };
+    saveAuthSession(requesterSession);
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(requesterSession.user), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    renderWithRouter(['/team']);
+
+    await waitFor(() => {
+      expect(screen.getByText('Staff access required')).toBeInTheDocument();
+    });
+  });
+
+  it('allows Owner role to view /team members directory and add-member form', async () => {
+    const ownerSession: AuthResponse = {
+      accessToken: 'fake-owner-token',
+      accessTokenExpiresAtUtc: new Date(Date.now() + 60_000).toISOString(),
+      refreshToken: 'fake-refresh-token',
+      user: {
+        id: 'u-owner',
+        email: 'owner@acme.test',
+        fullName: 'Alice Owner',
+        role: 'Owner',
+        organization: { id: 'org-1', name: 'Acme Ops', slug: 'acme-ops' },
+      },
+    };
+    saveAuthSession(ownerSession);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('/api/v1/auth/me')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(ownerSession.user), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.includes('/api/v1/organization/members')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                memberId: 'm-1',
+                userId: 'u-owner',
+                email: 'owner@acme.test',
+                fullName: 'Alice Owner',
+                role: 'Owner',
+                isActive: true,
+                joinedAtUtc: new Date().toISOString(),
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithRouter(['/team']);
+
+    await waitFor(() => {
+      expect(screen.getByText('Add organization member')).toBeInTheDocument();
+      expect(screen.getAllByText('owner@acme.test').length).toBeGreaterThan(0);
+    });
   });
 });

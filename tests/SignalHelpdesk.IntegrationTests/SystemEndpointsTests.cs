@@ -2,14 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using SignalHelpdesk.Application.Features.System.GetSystemStatus;
 using Xunit;
 
 namespace SignalHelpdesk.IntegrationTests;
 
-public sealed class SystemEndpointsTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class SystemEndpointsTests(CustomWebApplicationFactory factory)
+    : IClassFixture<CustomWebApplicationFactory>
 {
     [Fact]
     public async Task LiveHealthEndpoint_ShouldReturnHealthy()
