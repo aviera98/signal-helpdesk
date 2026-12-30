@@ -1,0 +1,124 @@
+/* eslint-disable react-refresh/only-export-components */
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { registerSessionInvalidatedHandler } from '@/api/httpClient';
+import {
+  getCurrentUserApi,
+  loginApi,
+  logoutApi,
+  type LoginPayload,
+  registerOrganizationApi,
+  type RegisterOrganizationPayload,
+} from '@/features/auth/authApi';
+import {
+  clearAuthSession,
+  loadAuthSession,
+  saveAuthSession,
+} from '@/features/auth/authStorage';
+import type { AuthenticatedUser } from '@/types/auth';
+
+interface AuthContextValue {
+  user: AuthenticatedUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (payload: LoginPayload) => Promise<void>;
+  registerOrganization: (payload: RegisterOrganizationPayload) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthenticatedUser | null>(() => loadAuthSession()?.user ?? null);
+  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(loadAuthSession()));
+
+  useEffect(() => {
+    registerSessionInvalidatedHandler(() => {
+      setUser(null);
+    });
+
+    const existing = loadAuthSession();
+    if (!existing) {
+      setIsLoading(false);
+      return () => registerSessionInvalidatedHandler(null);
+    }
+
+    let cancelled = false;
+    void getCurrentUserApi()
+      .then((freshUser) => {
+        if (!cancelled) {
+          setUser(freshUser);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          clearAuthSession();
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      registerSessionInvalidatedHandler(null);
+    };
+  }, []);
+
+  const login = useCallback(async (payload: LoginPayload) => {
+    const authResponse = await loginApi(payload);
+    saveAuthSession(authResponse);
+    setUser(authResponse.user);
+  }, []);
+
+  const registerOrganization = useCallback(async (payload: RegisterOrganizationPayload) => {
+    const authResponse = await registerOrganizationApi(payload);
+    saveAuthSession(authResponse);
+    setUser(authResponse.user);
+  }, []);
+
+  const logout = useCallback(async () => {
+    const session = loadAuthSession();
+    clearAuthSession();
+    setUser(null);
+    if (session?.refreshToken) {
+      try {
+        await logoutApi(session.refreshToken);
+      } catch {
+        // Ignore network errors during sign out
+      }
+    }
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      isAuthenticated: Boolean(user),
+      isLoading,
+      login,
+      registerOrganization,
+      logout,
+    }),
+    [user, isLoading, login, registerOrganization, logout],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider.');
+  }
+  return ctx;
+}

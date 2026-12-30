@@ -10,6 +10,20 @@ jobs:
   backend:
     name: Backend (.NET 9 Build & Tests)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: signal_helpdesk_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,7 +39,9 @@ jobs:
       - name: Build solution
         run: dotnet build SignalHelpdesk.sln --configuration Release --no-restore
 
-      - name: Run Unit & Integration Tests
+      - name: Run Unit & Integration Tests (with PostgreSQL 17)
+        env:
+          TEST_POSTGRES_CONNECTION: Host=localhost;Port=5432;Database=signal_helpdesk_test;Username=postgres;Password=postgres_ci_password
         run: dotnet test SignalHelpdesk.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
 
   frontend:

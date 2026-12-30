@@ -1,13 +1,97 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "阶段 0 — 架构就绪"
+    "badge": "阶段 1 — 多租户 SaaS"
   },
   "controls": {
     "languageLabel": "选择界面语言",
     "toggleTheme": "切换颜色主题",
     "themeLight": "浅色",
     "themeDark": "深色"
+  },
+  "roles": {
+    "Owner": "所有者",
+    "Admin": "管理员",
+    "Agent": "坐席",
+    "Requester": "请求者"
+  },
+  "nav": {
+    "overview": "总览",
+    "team": "团队成员",
+    "ticketsSoon": "工单管理（阶段 2）",
+    "slaSoon": "SLA 策略（阶段 4）",
+    "signOut": "退出登录",
+    "organization": "工作空间"
+  },
+  "auth": {
+    "loginTitle": "登录 Signal Helpdesk",
+    "loginSubtitle": "进入您所在组织的实时协同服务台空间。",
+    "registerTitle": "创建您的组织空间",
+    "registerSubtitle": "快速启用具备完整 RBAC 权限隔离的多租户服务台。",
+    "organizationName": "组织名称",
+    "organizationNamePlaceholder": "Acme 运维团队",
+    "organizationSlug": "空间标识（可选）",
+    "organizationSlugPlaceholder": "acme-ops",
+    "fullName": "姓名",
+    "fullNamePlaceholder": "张伟",
+    "email": "工作邮箱",
+    "emailPlaceholder": "you@company.com",
+    "password": "密码",
+    "passwordHint": "至少 8 位，需包含大写字母、小写字母和数字。",
+    "signInButton": "登录",
+    "signingIn": "登录中...",
+    "createWorkspaceButton": "创建组织",
+    "creatingWorkspace": "创建中...",
+    "noAccountPrompt": "首次使用 Signal Helpdesk？",
+    "createWorkspaceLink": "注册组织",
+    "hasAccountPrompt": "已有账号？",
+    "signInLink": "前往登录",
+    "loadingSession": "正在恢复会话..."
+  },
+  "overview": {
+    "welcome": "欢迎回来，{{name}}",
+    "subtitle": "当前位于 {{organization}}（{{slug}}），角色权限为 {{role}}。",
+    "tenantCardTitle": "多租户隔离已生效",
+    "tenantCardDesc": "所有数据查询均通过 JWT 中的 org_id 与 EF Core 全局查询过滤器实现严格隔离。",
+    "rbacCardTitle": "角色与访问控制",
+    "rbacCardDesc": "您当前的角色决定了可访问的团队管理、工单与内部协作功能。"
+  },
+  "team": {
+    "title": "组织成员与角色管理",
+    "subtitle": "管理 {{organization}} 租户内的服务团队与客户账号。",
+    "addMemberTitle": "添加组织成员",
+    "addMemberSubtitle": "在当前租户下创建管理员、坐席或请求者账号。",
+    "addButton": "添加成员",
+    "adding": "添加中...",
+    "memberAdded": "成员已成功添加到组织。",
+    "roleLabel": "角色",
+    "tableName": "姓名",
+    "tableEmail": "邮箱",
+    "tableRole": "角色",
+    "tableStatus": "状态",
+    "statusActive": "正常",
+    "statusInactive": "已停用",
+    "loading": "正在加载组织成员...",
+    "empty": "暂无成员记录。",
+    "accessDeniedTitle": "仅限服务团队访问",
+    "accessDeniedBody": "您当前的请求者角色无权查看或管理组织成员。",
+    "readOnlyNotice": "坐席可查看团队目录；仅所有者与管理员可添加成员或修改角色。"
+  },
+  "errors": {
+    "generic": "操作失败，请稍后重试。",
+    "Auth.InvalidCredentials": "邮箱或密码不正确。",
+    "Auth.EmailAlreadyInUse": "该邮箱已被注册。",
+    "Auth.UserInactive": "该账号已被停用。",
+    "Auth.InvalidRefreshToken": "会话已过期，请重新登录。",
+    "Organization.SlugAlreadyInUse": "该组织标识已被占用。",
+    "Organization.CannotChangeOwnerRole": "无法修改组织所有者的角色。",
+    "Organization.CannotChangeOwnRole": "无法修改您自己的角色。",
+    "validation": {
+      "orgNameMin": "组织名称至少需要 2 个字符。",
+      "fullNameMin": "姓名至少需要 2 个字符。",
+      "emailInvalid": "请输入有效的邮箱地址。",
+      "passwordPolicy": "密码需至少 8 位，包含大小写字母和数字。"
+    }
   },
   "hero": {
     "eyebrow": "实时多租户 SaaS 服务台平台",

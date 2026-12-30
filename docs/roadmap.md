@@ -10,8 +10,8 @@
 | Etapa | Nombre | Estado | Progreso |
 | :--- | :--- | :--- | :--- |
 | **Etapa 0** | Definición, Arquitectura, Scaffolding, Docker & CI Base | Completada | 100% |
-| **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Siguiente | 0% |
-| **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Pendiente | 0% |
+| **Etapa 1** | Identidad, Multi-Tenancy, Onboarding & RBAC | Completada | 100% |
+| **Etapa 2** | Core Helpdesk: Tickets, Comentarios, Notas Internas & Auditoría | Siguiente | 0% |
 | **Etapa 3** | Tiempo Real con SignalR + Redis (Chat, Presencia & Notificaciones) | Pendiente | 0% |
 | **Etapa 4** | Motor de SLA, Background Workers & Dashboard con Caché Redis | Pendiente | 0% |
 | **Etapa 5** | Observabilidad (OpenTelemetry), Modo Demo 1-Click & Playwright E2E | Pendiente | 0% |
@@ -39,12 +39,12 @@
 ### Etapa 1 — Identidad, Multi-Tenancy, Onboarding & RBAC
 **Objetivo:** Implementar aislamiento multi-tenant estricto por organización y autenticación segura con roles.
 
-- [ ] Modelar `Organization`, `User`, `OrganizationMember` (`Owner`, `Admin`, `Agent`, `Requester`) y `RefreshToken`.
-- [ ] Configurar `AppDbContext` (EF Core 9 + PostgreSQL), migración inicial y **Global Query Filters** por `OrganizationId`.
-- [ ] Implementar onboarding de organización (`POST /api/v1/auth/register-organization`), login JWT, rotación de Refresh Tokens y `/api/v1/auth/me`.
-- [ ] Implementar gestión básica de miembros de la organización y creación de usuarios de equipo/clientes.
-- [ ] Construir en Frontend: Login, Onboarding de organización, persistencia segura de sesión, interceptor de refresh token, guardas por rol y `AppShell` SaaS.
-- [ ] Tests de integración con **Testcontainers** verificando auth y aislamiento cruzado entre dos organizaciones.
+- [x] Modelar `Organization`, `User`, `OrganizationMember` (`Owner`, `Admin`, `Agent`, `Requester`) y `RefreshToken`.
+- [x] Configurar `AppDbContext` (EF Core 9 + PostgreSQL), migración inicial (`InitialIdentityAndMultiTenancy`) y **Global Query Filters** fail-closed por `OrganizationId`.
+- [x] Implementar onboarding de organización (`POST /api/v1/auth/register-organization`), login JWT, rotación de Refresh Tokens con detección de reutilización, logout y `/api/v1/auth/me`.
+- [x] Implementar gestión de miembros de la organización (`GET` / `POST` / `PATCH role` en `/api/v1/organization/members`) protegida con políticas RBAC (`RequireStaff` / `RequireOrgAdmin`).
+- [x] Construir en Frontend: Login, Onboarding de organización, persistencia de sesión, interceptor automático de refresh token, guardas por rol (`ProtectedRoute` / `RoleGuard`), `AppShell` SaaS y pantalla de Equipo en los 4 idiomas (`en`, `es`, `pt`, `zh-CN`).
+- [x] Tests unitarios y de integración verificando auth, refresh token reuse detection, RBAC y aislamiento cruzado entre dos organizaciones (con PostgreSQL 17 real en CI y SQLite In-Memory local).
 
 **Criterio de cierre:** Un usuario puede registrar su organización, invitar/crear un `Agent` y un `Requester`, iniciar sesión con cada rol y los tests demuestran aislamiento total entre tenants.
 
@@ -126,3 +126,4 @@
 | 2026-12-29 | Etapa 0 | Creación del repositorio `signal-helpdesk`, definición de arquitectura, modelo de dominio y roadmap de 7 etapas. |
 | 2026-12-29 | Etapa 0 | Decisiones arquitectónicas confirmadas: PostgreSQL 17, CQRS puro propio con Decorators (`B2`), UI con Tailwind + `shadcn/ui` (Dark/Light) e internacionalización extensible (`en`, `es`, `pt`, `zh-CN`). |
 | 2026-12-29 | Etapa 0 | **Etapa 0 completada:** Scaffolding `.NET 9` (19 tests pasando) + `React 19` (lint, typecheck, Vitest 4 idiomas + Dark/Light y build pasando), `docker-compose.yml` con Aspire OTLP y workflow `ci.yml`. |
+| 2026-12-29 | Etapa 1 | **Etapa 1 completada:** Identidad JWT + rotación de Refresh Tokens con detección de reuso, Multi-Tenancy fail-closed (EF Core Global Query Filters + migración PostgreSQL 17), RBAC (`Owner`/`Admin`/`Agent`/`Requester`), gestión de miembros y Frontend Auth/AppShell/Equipo en 4 idiomas (`en`, `es`, `pt`, `zh-CN`). CI ampliado con PostgreSQL 17 real. |

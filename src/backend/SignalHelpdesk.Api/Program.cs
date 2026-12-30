@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
+using SignalHelpdesk.Api.Authorization;
 using SignalHelpdesk.Api.Infrastructure;
 using SignalHelpdesk.Application;
 using SignalHelpdesk.Domain.Localization;
 using SignalHelpdesk.Infrastructure;
+using SignalHelpdesk.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +46,7 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddOpenApi();
@@ -53,9 +57,21 @@ builder.Services
 
 var app = builder.Build();
 
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (dbContext.Database.IsNpgsql())
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+}
+
 app.UseExceptionHandler();
 app.UseRequestLocalization();
 app.UseCors("FrontendPolicy");
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {

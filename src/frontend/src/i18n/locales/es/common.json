@@ -1,13 +1,97 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Etapa 0 — Arquitectura Lista"
+    "badge": "Etapa 1 — SaaS Multi-Tenant"
   },
   "controls": {
     "languageLabel": "Seleccionar idioma de la interfaz",
     "toggleTheme": "Cambiar tema de color",
     "themeLight": "Claro",
     "themeDark": "Oscuro"
+  },
+  "roles": {
+    "Owner": "Propietario",
+    "Admin": "Administrador",
+    "Agent": "Agente",
+    "Requester": "Solicitante"
+  },
+  "nav": {
+    "overview": "Resumen",
+    "team": "Equipo y Miembros",
+    "ticketsSoon": "Tickets (Etapa 2)",
+    "slaSoon": "Políticas SLA (Etapa 4)",
+    "signOut": "Cerrar sesión",
+    "organization": "Organización"
+  },
+  "auth": {
+    "loginTitle": "Iniciar sesión en Signal Helpdesk",
+    "loginSubtitle": "Accede al espacio colaborativo de soporte de tu organización.",
+    "registerTitle": "Crea tu organización",
+    "registerSubtitle": "Lanza un helpdesk multi-tenant con roles y permisos en segundos.",
+    "organizationName": "Nombre de la organización",
+    "organizationNamePlaceholder": "Acme Operaciones",
+    "organizationSlug": "Slug del espacio (opcional)",
+    "organizationSlugPlaceholder": "acme-ops",
+    "fullName": "Nombre completo",
+    "fullNamePlaceholder": "Alejandro Viera",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "tu@empresa.com",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 8 caracteres con mayúscula, minúscula y un número.",
+    "signInButton": "Ingresar",
+    "signingIn": "Ingresando...",
+    "createWorkspaceButton": "Crear organización",
+    "creatingWorkspace": "Creando organización...",
+    "noAccountPrompt": "¿Nuevo en Signal Helpdesk?",
+    "createWorkspaceLink": "Registrar organización",
+    "hasAccountPrompt": "¿Ya tienes una cuenta?",
+    "signInLink": "Iniciar sesión",
+    "loadingSession": "Restaurando tu sesión..."
+  },
+  "overview": {
+    "welcome": "Hola de nuevo, {{name}}",
+    "subtitle": "Estás conectado en {{organization}} ({{slug}}) con rol de {{role}}.",
+    "tenantCardTitle": "Aislamiento Multi-Tenant Activo",
+    "tenantCardDesc": "Todas las consultas se filtran automáticamente por tu claim org_id mediante EF Core Global Query Filters.",
+    "rbacCardTitle": "Rol y Permisos",
+    "rbacCardDesc": "Tu rol activo define qué vistas y acciones administrativas puedes ejecutar en este espacio."
+  },
+  "team": {
+    "title": "Equipo y Miembros de la Organización",
+    "subtitle": "Administra agentes y usuarios aislados dentro de {{organization}}.",
+    "addMemberTitle": "Agregar miembro",
+    "addMemberSubtitle": "Crea una cuenta de Administrador, Agente o Solicitante para esta organización.",
+    "addButton": "Agregar miembro",
+    "adding": "Agregando...",
+    "memberAdded": "Miembro agregado correctamente.",
+    "roleLabel": "Rol",
+    "tableName": "Nombre",
+    "tableEmail": "Correo",
+    "tableRole": "Rol",
+    "tableStatus": "Estado",
+    "statusActive": "Activo",
+    "statusInactive": "Inactivo",
+    "loading": "Cargando miembros de la organización...",
+    "empty": "No se encontraron miembros.",
+    "accessDeniedTitle": "Acceso reservado para Staff",
+    "accessDeniedBody": "Tu rol de Solicitante no tiene permisos para consultar ni administrar el equipo.",
+    "readOnlyNotice": "Los Agentes pueden consultar el directorio. Solo Propietarios y Administradores pueden agregar miembros o cambiar roles."
+  },
+  "errors": {
+    "generic": "Ocurrió un error inesperado. Intenta nuevamente.",
+    "Auth.InvalidCredentials": "Correo o contraseña incorrectos.",
+    "Auth.EmailAlreadyInUse": "Ya existe una cuenta con ese correo electrónico.",
+    "Auth.UserInactive": "Tu cuenta se encuentra inactiva.",
+    "Auth.InvalidRefreshToken": "Tu sesión expiró. Vuelve a iniciar sesión.",
+    "Organization.SlugAlreadyInUse": "Ese slug de organización ya está en uso.",
+    "Organization.CannotChangeOwnerRole": "No se puede modificar el rol del Propietario.",
+    "Organization.CannotChangeOwnRole": "No puedes modificar tu propio rol.",
+    "validation": {
+      "orgNameMin": "El nombre de la organización debe tener al menos 2 caracteres.",
+      "fullNameMin": "El nombre completo debe tener al menos 2 caracteres.",
+      "emailInvalid": "Ingresa un correo electrónico válido.",
+      "passwordPolicy": "La contraseña requiere 8+ caracteres, mayúscula, minúscula y un número."
+    }
   },
   "hero": {
     "eyebrow": "Plataforma SaaS Multi-Tenant en Tiempo Real",

@@ -1,13 +1,97 @@
 {
   "brand": {
     "name": "Signal Helpdesk",
-    "badge": "Stage 0 — Architecture Ready"
+    "badge": "Stage 1 — Multi-Tenant SaaS"
   },
   "controls": {
     "languageLabel": "Select interface language",
     "toggleTheme": "Toggle color theme",
     "themeLight": "Light",
     "themeDark": "Dark"
+  },
+  "roles": {
+    "Owner": "Owner",
+    "Admin": "Admin",
+    "Agent": "Agent",
+    "Requester": "Requester"
+  },
+  "nav": {
+    "overview": "Overview",
+    "team": "Team Members",
+    "ticketsSoon": "Tickets (Stage 2)",
+    "slaSoon": "SLA Policies (Stage 4)",
+    "signOut": "Sign out",
+    "organization": "Workspace"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Signal Helpdesk",
+    "loginSubtitle": "Access your organization's real-time support workspace.",
+    "registerTitle": "Create your organization workspace",
+    "registerSubtitle": "Launch a dedicated multi-tenant helpdesk with full RBAC in seconds.",
+    "organizationName": "Organization name",
+    "organizationNamePlaceholder": "Acme Operations",
+    "organizationSlug": "Workspace slug (optional)",
+    "organizationSlugPlaceholder": "acme-ops",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Alex Rivera",
+    "email": "Work email",
+    "emailPlaceholder": "you@company.com",
+    "password": "Password",
+    "passwordHint": "At least 8 characters with uppercase, lowercase, and a number.",
+    "signInButton": "Sign in",
+    "signingIn": "Signing in...",
+    "createWorkspaceButton": "Create workspace",
+    "creatingWorkspace": "Creating workspace...",
+    "noAccountPrompt": "New to Signal Helpdesk?",
+    "createWorkspaceLink": "Create an organization",
+    "hasAccountPrompt": "Already have an account?",
+    "signInLink": "Sign in",
+    "loadingSession": "Restoring your workspace session..."
+  },
+  "overview": {
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "You are signed into {{organization}} ({{slug}}) with {{role}} access.",
+    "tenantCardTitle": "Active Tenant Isolation",
+    "tenantCardDesc": "All requests are scoped to your signed JWT organization claim via EF Core Global Query Filters.",
+    "rbacCardTitle": "Role & Permissions",
+    "rbacCardDesc": "Your active role determines access to team administration, tickets, and internal agent notes."
+  },
+  "team": {
+    "title": "Team & Organization Members",
+    "subtitle": "Manage staff and customer accounts strictly isolated inside {{organization}}.",
+    "addMemberTitle": "Add organization member",
+    "addMemberSubtitle": "Create an Admin, Agent, or Requester account scoped to this tenant.",
+    "addButton": "Add member",
+    "adding": "Adding...",
+    "memberAdded": "Member added to the organization.",
+    "roleLabel": "Role",
+    "tableName": "Name",
+    "tableEmail": "Email",
+    "tableRole": "Role",
+    "tableStatus": "Status",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "loading": "Loading organization members...",
+    "empty": "No members found.",
+    "accessDeniedTitle": "Staff access required",
+    "accessDeniedBody": "Your Requester role does not have permission to view or manage organization members.",
+    "readOnlyNotice": "Agents can view the team directory. Only Owners and Admins can add members or change roles."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "Auth.InvalidCredentials": "Invalid email or password.",
+    "Auth.EmailAlreadyInUse": "An account with this email already exists.",
+    "Auth.UserInactive": "Your account is inactive.",
+    "Auth.InvalidRefreshToken": "Your session has expired. Please sign in again.",
+    "Organization.SlugAlreadyInUse": "That workspace slug is already taken.",
+    "Organization.CannotChangeOwnerRole": "The organization Owner role cannot be changed.",
+    "Organization.CannotChangeOwnRole": "You cannot modify your own role.",
+    "validation": {
+      "orgNameMin": "Organization name must be at least 2 characters.",
+      "fullNameMin": "Full name must be at least 2 characters.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordPolicy": "Password needs 8+ chars, uppercase, lowercase, and a number."
+    }
   },
   "hero": {
     "eyebrow": "Real-Time Multi-Tenant SaaS Platform",

@@ -1,17 +1,24 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using SignalHelpdesk.Application.Abstractions.Localization;
 using SignalHelpdesk.Application.Abstractions.Messaging;
+using SignalHelpdesk.Application.Abstractions.Persistence;
+using SignalHelpdesk.Application.Abstractions.Security;
 using SignalHelpdesk.Application.Abstractions.Tenancy;
 using SignalHelpdesk.Application.Behaviors;
 using SignalHelpdesk.Infrastructure.Localization;
 using SignalHelpdesk.Infrastructure.Messaging;
 using SignalHelpdesk.Infrastructure.Persistence;
+using SignalHelpdesk.Infrastructure.Persistence.Repositories;
+using SignalHelpdesk.Infrastructure.Security;
 using SignalHelpdesk.Infrastructure.Tenancy;
 
 namespace SignalHelpdesk.Infrastructure;
@@ -24,8 +31,13 @@ public static class DependencyInjection
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ITenantContext, TenantContext>();
+        services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICurrentCultureProvider, CurrentCultureProvider>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddScoped<ITokenProvider, JwtTokenProvider>();
 
         var postgresConnection = configuration.GetConnectionString("Database")
             ?? "Host=localhost;Port=5432;Database=signal_helpdesk;Username=postgres;Password=postgres";
@@ -36,11 +48,19 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(postgresConnection));
 
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IOrganizationMemberRepository, OrganizationMemberRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
         services.AddStackExchangeRedisCache(options =>
         {
             options.Configuration = redisConnection;
             options.InstanceName = "signal-helpdesk:";
         });
+
+        ConfigureAuthentication(services, configuration);
 
         var healthChecks = services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy("API process is running."), tags: ["live"]);
@@ -54,12 +74,54 @@ public static class DependencyInjection
         return services;
     }
 
+    private static void ConfigureAuthentication(IServiceCollection services, IConfiguration configuration)
+    {
+        var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey));
+
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtOptions.Issuer,
+                    ValidAudience = jwtOptions.Audience,
+                    IssuerSigningKey = signingKey,
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                    RoleClaimType = System.Security.Claims.ClaimTypes.Role
+                };
+
+                // Allow SignalR WebSocket connections on /hubs/* to authenticate via access_token query string.
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
+            });
+    }
+
     private static void ConfigureOpenTelemetry(IServiceCollection services, IConfiguration configuration)
     {
         var serviceName = configuration["OpenTelemetry:ServiceName"] ?? "SignalHelpdesk.Api";
         var otlpEndpoint = configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
 
-        var otelBuilder = services.AddOpenTelemetry()
+        services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(serviceName))
             .WithTracing(tracing =>
             {
