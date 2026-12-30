@@ -54,10 +54,13 @@ export function SlaPoliciesPage() {
       await queryClient.invalidateQueries({ queryKey: ['sla-policies'] });
     },
     onError: (err) => {
-      const message =
-        err instanceof ApiError && err.errorCode
-          ? t(`errors.${err.errorCode}`, { defaultValue: t('errors.generic') })
-          : t('errors.generic');
+      const code =
+        err instanceof ApiError
+          ? (err.problem?.errors?.[0]?.code ?? err.errorCode)
+          : undefined;
+      const message = code
+        ? t(`errors.${code}`, { defaultValue: t('errors.generic') })
+        : t('errors.generic');
       setFeedback({ type: 'error', message });
     },
   });
@@ -119,7 +122,7 @@ export function SlaPoliciesPage() {
                       <td className="py-3 px-4">
                         <Input
                           type="number"
-                          min={5}
+                          min={1}
                           disabled={!canEdit}
                           value={policy.firstResponseTargetMinutes}
                           onChange={(e) =>
@@ -135,7 +138,7 @@ export function SlaPoliciesPage() {
                       <td className="py-3 px-4">
                         <Input
                           type="number"
-                          min={5}
+                          min={1}
                           disabled={!canEdit}
                           value={policy.resolutionTargetMinutes}
                           onChange={(e) =>

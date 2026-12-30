@@ -98,6 +98,10 @@
     "Ticket.InvalidStatusTransition": "This status transition is not allowed.",
     "Ticket.InternalNotesForbidden": "Only staff members can view or post internal notes.",
     "Ticket.AssigneeNotStaff": "Only staff members can be assigned to tickets.",
+    "Sla.PoliciesRequired": "At least one SLA policy is required.",
+    "Sla.FirstResponseRangeInvalid": "First response target must be between 1 and 10,080 minutes.",
+    "Sla.ResolutionRangeInvalid": "Resolution target must be greater than or equal to first response (max 43,200 minutes).",
+    "Sla.ThresholdRangeInvalid": "At-risk threshold must be between 50% and 95%.",
     "validation": {
       "orgNameMin": "Organization name must be at least 2 characters.",
       "fullNameMin": "Full name must be at least 2 characters.",

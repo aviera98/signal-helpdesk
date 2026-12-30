@@ -153,7 +153,7 @@ export function TicketDetailPage() {
       }),
     onSuccess: async () => {
       setCommentBody('');
-      notifyTyping(ticketId, false);
+      notifyTyping(ticketId, false, isStaff && isInternalNote);
       setActionError(null);
       await refreshTicketQueries();
     },
@@ -298,7 +298,10 @@ export function TicketDetailPage() {
                         type="button"
                         size="sm"
                         variant={!isInternalNote ? 'default' : 'outline'}
-                        onClick={() => setIsInternalNote(false)}
+                        onClick={() => {
+                          setIsInternalNote(false);
+                          notifyTyping(ticketId, commentBody.trim().length > 0, false);
+                        }}
                       >
                         {t('tickets.publicReplyMode')}
                       </Button>
@@ -306,7 +309,10 @@ export function TicketDetailPage() {
                         type="button"
                         size="sm"
                         variant={isInternalNote ? 'secondary' : 'outline'}
-                        onClick={() => setIsInternalNote(true)}
+                        onClick={() => {
+                          setIsInternalNote(true);
+                          notifyTyping(ticketId, commentBody.trim().length > 0, true);
+                        }}
                       >
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{t('tickets.internalNoteMode')}</span>
@@ -320,9 +326,9 @@ export function TicketDetailPage() {
                     onChange={(e) => {
                       const next = e.target.value;
                       setCommentBody(next);
-                      notifyTyping(ticketId, next.trim().length > 0);
+                      notifyTyping(ticketId, next.trim().length > 0, isStaff && isInternalNote);
                     }}
-                    onBlur={() => notifyTyping(ticketId, false)}
+                    onBlur={() => notifyTyping(ticketId, false, isStaff && isInternalNote)}
                     placeholder={
                       isStaff && isInternalNote
                         ? t('tickets.internalNotePlaceholder')

@@ -98,6 +98,10 @@
     "Ticket.InvalidStatusTransition": "不允许执行该工单状态流转。",
     "Ticket.InternalNotesForbidden": "仅服务团队成员可查看或发布内部备注。",
     "Ticket.AssigneeNotStaff": "只能将工单分配给组织服务团队成员。",
+    "Sla.PoliciesRequired": "至少需要配置一条 SLA 策略。",
+    "Sla.FirstResponseRangeInvalid": "首次响应时限必须在 1 至 10,080 分钟之间。",
+    "Sla.ResolutionRangeInvalid": "解决时限必须大于或等于首次响应时限（最高 43,200 分钟）。",
+    "Sla.ThresholdRangeInvalid": "预警阈值必须在 50% 至 95% 之间。",
     "validation": {
       "orgNameMin": "组织名称至少需要 2 个字符。",
       "fullNameMin": "姓名至少需要 2 个字符。",

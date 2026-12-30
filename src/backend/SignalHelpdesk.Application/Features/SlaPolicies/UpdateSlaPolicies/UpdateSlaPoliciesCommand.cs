@@ -29,9 +29,9 @@ internal sealed class UpdateSlaPoliciesCommandValidator : AbstractValidator<Upda
         {
             item.RuleFor(p => p.Priority).IsInEnum().WithErrorCode("Ticket.PriorityInvalid");
             item.RuleFor(p => p.FirstResponseTargetMinutes)
-                .InclusiveBetween(5, 10_080).WithErrorCode("Sla.FirstResponseRangeInvalid");
+                .InclusiveBetween(1, 10_080).WithErrorCode("Sla.FirstResponseRangeInvalid");
             item.RuleFor(p => p.ResolutionTargetMinutes)
-                .GreaterThanOrEqualTo(p => p.FirstResponseTargetMinutes)
+                .GreaterThanOrEqualTo(p => p.FirstResponseTargetMinutes).WithErrorCode("Sla.ResolutionRangeInvalid")
                 .LessThanOrEqualTo(43_200).WithErrorCode("Sla.ResolutionRangeInvalid");
             item.RuleFor(p => p.AtRiskThresholdPercent)
                 .InclusiveBetween(50, 95).WithErrorCode("Sla.ThresholdRangeInvalid");
