@@ -3,6 +3,11 @@ using SignalHelpdesk.Application.Abstractions.Tenancy;
 
 namespace SignalHelpdesk.Infrastructure.Tenancy;
 
+/// <summary>
+/// Scoped multi-tenant resolver consumed by EF Core Global Query Filters (fail-closed).
+/// Reads the signed JWT <c>org_id</c> claim during HTTP requests, and allows explicit tenant binding
+/// via <see cref="SetTenant"/> for background workers and SignalR hub invocations where HttpContext is absent.
+/// </summary>
 internal sealed class TenantContext(IHttpContextAccessor httpContextAccessor) : ITenantContext
 {
     public const string OrganizationClaimType = "org_id";

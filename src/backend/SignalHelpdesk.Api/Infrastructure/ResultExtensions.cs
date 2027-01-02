@@ -4,6 +4,10 @@ using SignalHelpdesk.Domain.Primitives;
 
 namespace SignalHelpdesk.Api.Infrastructure;
 
+/// <summary>
+/// Translates domain/application <see cref="Result"/> failures into RFC 9457 <see cref="ProblemDetails"/>
+/// HTTP responses with stable <c>errorCode</c> values that the frontend maps to localized i18n messages.
+/// </summary>
 public static class ResultExtensions
 {
     public static IActionResult ToProblemDetails(this Result result, HttpContext httpContext)

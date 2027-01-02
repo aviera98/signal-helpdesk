@@ -3,6 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SignalHelpdesk.Api.Infrastructure;
 
+/// <summary>
+/// Catches unexpected unhandled exceptions and returns a sanitized RFC 9457 <see cref="ProblemDetails"/>
+/// response without leaking stack traces or internal details to clients.
+/// Expected business/validation failures are handled explicitly via the Result pattern instead.
+/// </summary>
 internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(

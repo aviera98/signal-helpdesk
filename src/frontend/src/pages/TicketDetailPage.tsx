@@ -29,6 +29,10 @@ import {
   type TicketStatus,
 } from '@/types/ticket';
 
+/**
+ * Mirrors the domain's RBAC ticket state machine (`Ticket.CanTransition`) on the client
+ * so dropdown controls only offer valid next transitions; the backend remains the source of truth.
+ */
 function getAllowedNextStatuses(current: TicketStatus, isStaff: boolean): TicketStatus[] {
   if (!isStaff) {
     return current === 'Resolved' ? ['Closed', 'InProgress'] : [];
@@ -48,6 +52,10 @@ function getAllowedNextStatuses(current: TicketStatus, isStaff: boolean): Ticket
   }
 }
 
+/**
+ * Split-view ticket workspace featuring live SignalR room membership, agent collision detection,
+ * public vs. staff-only internal notes, live typing indicators, RBAC metadata controls, and audit timeline.
+ */
 export function TicketDetailPage() {
   const { ticketId = '' } = useParams();
   const { user } = useAuth();
@@ -69,6 +77,8 @@ export function TicketDetailPage() {
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // Subscribe to the SignalR ticket room (:staff for staff, :public for requesters) while viewing
+  // this ticket so presence, typing, and live comments arrive in real time; leave cleanly on unmount.
   useEffect(() => {
     if (!ticketId || connectionState !== 'connected') {
       return;

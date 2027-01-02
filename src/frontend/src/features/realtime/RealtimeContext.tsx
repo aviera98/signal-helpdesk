@@ -60,6 +60,14 @@ const RealtimeContext = createContext<RealtimeContextValue>({
   notifyTyping: () => undefined,
 });
 
+/**
+ * Manages the authenticated SignalR WebSocket connection (`/hubs/helpdesk`), live ticket room
+ * presence/typing state, and floating notification toasts.
+ *
+ * Rather than manually mutating paginated/filtered arrays in client state, server push events
+ * (`TicketCreated`, `TicketUpdated`, `DashboardInvalidated`, `NotificationReceived`) invalidate
+ * TanStack Query keys so the UI always stays consistent with backend RBAC and pagination.
+ */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
@@ -92,6 +100,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       .build();
 
     connection.onreconnecting(() => setConnectionState('reconnecting'));
+    // On automatic reconnect after transient network drops or PaaS wake-ups, resync core queries.
     connection.onreconnected(() => {
       setConnectionState('connected');
       void queryClient.invalidateQueries({ queryKey: ['tickets'] });

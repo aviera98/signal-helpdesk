@@ -11,6 +11,11 @@ using SignalHelpdesk.Domain.Events;
 
 namespace SignalHelpdesk.Application.Features.Realtime.EventHandlers;
 
+/// <summary>
+/// Handles <see cref="TicketCreatedDomainEvent"/> after persistence: records OpenTelemetry metrics,
+/// invalidates the organization's cached dashboard summary, broadcasts real-time SignalR updates to staff,
+/// and creates persistent + live notifications for all staff members (excluding the ticket creator).
+/// </summary>
 internal sealed class TicketCreatedRealtimeEventHandler(
     IOrganizationMemberRepository memberRepository,
     INotificationRepository notificationRepository,
@@ -73,6 +78,10 @@ internal sealed class TicketCreatedRealtimeEventHandler(
     }
 }
 
+/// <summary>
+/// Invalidates the cached dashboard summary, broadcasts status transitions to staff and ticket rooms,
+/// and notifies the requester when a staff member changes their ticket's status.
+/// </summary>
 internal sealed class TicketStatusChangedRealtimeEventHandler(
     ITicketRepository ticketRepository,
     INotificationRepository notificationRepository,
@@ -122,6 +131,10 @@ internal sealed class TicketStatusChangedRealtimeEventHandler(
     }
 }
 
+/// <summary>
+/// Updates dashboard workload metrics, broadcasts assignment changes in real time,
+/// and notifies the newly assigned agent (unless they self-assigned the ticket).
+/// </summary>
 internal sealed class TicketAssignedRealtimeEventHandler(
     ITicketRepository ticketRepository,
     INotificationRepository notificationRepository,
@@ -174,6 +187,12 @@ internal sealed class TicketAssignedRealtimeEventHandler(
     }
 }
 
+/// <summary>
+/// Broadcasts new comments to the appropriate SignalR ticket rooms (strictly isolating internal notes
+/// to <c>:staff</c>) and delivers persistent + live notifications:
+/// staff reply -> requester; requester reply on assigned ticket -> assigned agent;
+/// requester reply on unassigned ticket -> all organization staff.
+/// </summary>
 internal sealed class TicketCommentAddedRealtimeEventHandler(
     ITicketRepository ticketRepository,
     IOrganizationMemberRepository memberRepository,
@@ -261,6 +280,10 @@ internal sealed class TicketCommentAddedRealtimeEventHandler(
     }
 }
 
+/// <summary>
+/// Invalidates cached SLA compliance metrics and broadcasts live <c>AtRisk</c>/<c>Breached</c>
+/// alerts plus persistent notifications to all organization staff when a ticket's SLA degrades.
+/// </summary>
 internal sealed class TicketSlaStatusChangedRealtimeEventHandler(
     IOrganizationMemberRepository memberRepository,
     INotificationRepository notificationRepository,

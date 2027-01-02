@@ -26,6 +26,8 @@ builder.Host.UseSerilog((context, loggerConfig) =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// Request localization aligns backend responses and error handling with the frontend's 4 supported locales
+// via the Accept-Language header (en, es, pt, zh-CN).
 builder.Services.AddLocalization();
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
@@ -55,6 +57,8 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
+// Fixed-window rate limiter protecting auth endpoints (login/register/demo) against brute-force abuse.
+// Returns RFC 9457 ProblemDetails with errorCode "RateLimit.Exceeded" so the UI can localize 429 errors.
 var authRatePermitLimit = builder.Environment.IsEnvironment("Testing")
     ? 10_000
     : builder.Configuration.GetValue("RateLimiting:AuthRequestsPerMinute", 40);
@@ -93,6 +97,8 @@ var signalRBuilder = builder.Services.AddSignalR(options =>
     options.EnableDetailedErrors =
         builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing");
 });
+// Attach the Redis backplane only when explicitly enabled so single-instance free-tier deploys
+// can run without Redis while multi-replica deployments scale WebSockets horizontally.
 if (builder.Configuration.GetValue<bool>("SignalR:UseRedisBackplane"))
 {
     var rawRedisConn = builder.Configuration.GetConnectionString("Redis");
@@ -106,6 +112,8 @@ if (builder.Configuration.GetValue<bool>("SignalR:UseRedisBackplane"))
     }
 }
 
+// Trust reverse-proxy forwarded headers (Render, Fly.io, Nginx) so HTTPS scheme and client IPs
+// are preserved behind TLS-terminating cloud load balancers.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -120,6 +128,8 @@ builder.Services
 
 var app = builder.Build();
 
+// Automatically apply pending EF Core PostgreSQL migrations on startup in non-test environments
+// (e.g., Docker Compose, Render, Fly.io) so the schema is always synchronized before serving traffic.
 if (!app.Environment.IsEnvironment("Testing"))
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -130,6 +140,11 @@ if (!app.Environment.IsEnvironment("Testing"))
     }
 }
 
+// Middleware order is intentional:
+// 1. ForwardedHeaders first so downstream middleware sees the real client IP & HTTPS scheme.
+// 2. ExceptionHandler early to catch unhandled errors across the full pipeline.
+// 3. CORS before Auth so preflight OPTIONS requests succeed without a JWT.
+// 4. ObservabilityAndSecurityMiddleware after Authentication so Serilog LogContext can read org_id/sub claims.
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseRequestLocalization();

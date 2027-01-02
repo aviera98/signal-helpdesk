@@ -5,6 +5,10 @@ using StackExchange.Redis;
 
 namespace SignalHelpdesk.Infrastructure.Caching;
 
+/// <summary>
+/// Distributed cache backed by Redis when connected, transparently falling back to in-process
+/// <see cref="IMemoryCache"/> for single-instance free-tier deployments running without Redis.
+/// </summary>
 internal sealed class RedisCacheService(
     IMemoryCache memoryCache,
     IConnectionMultiplexer? redis = null)

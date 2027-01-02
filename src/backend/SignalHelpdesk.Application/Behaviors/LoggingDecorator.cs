@@ -5,6 +5,10 @@ using SignalHelpdesk.Domain.Primitives;
 
 namespace SignalHelpdesk.Application.Behaviors;
 
+/// <summary>
+/// Outermost CQRS pipeline decorator that opens an OpenTelemetry <see cref="Activity"/> span,
+/// measures execution latency, and emits structured logs for every command and query.
+/// </summary>
 public static class LoggingDecorator
 {
     public sealed class CommandBaseHandler<TCommand>(

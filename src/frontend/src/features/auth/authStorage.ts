@@ -1,5 +1,10 @@
 import type { AuthResponse, AuthenticatedUser } from '@/types/auth';
 
+/**
+ * Auth sessions are intentionally persisted in `sessionStorage` (scoped per browser tab)
+ * instead of `localStorage` so multiple roles (e.g., Agent + Requester) can be tested
+ * simultaneously in adjacent tabs of the same browser without overwriting each other's JWT.
+ */
 const STORAGE_KEY = 'signal-helpdesk.auth-session';
 
 export interface StoredAuthSession {

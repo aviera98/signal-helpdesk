@@ -21,6 +21,10 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+/**
+ * Sign-in screen supporting standard email/password authentication alongside the
+ * 1-Click Interactive Sandbox (Owner, Agent, Requester) for zero-friction demo exploration.
+ */
 export function LoginPage() {
   const { t } = useTranslation();
   const { login, demoLogin } = useAuth();

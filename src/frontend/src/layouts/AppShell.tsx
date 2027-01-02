@@ -18,6 +18,10 @@ import { RealtimeToastContainer } from '@/features/notifications/RealtimeToastCo
 import { cn } from '@/lib/utils';
 import { STAFF_ROLES } from '@/types/auth';
 
+/**
+ * Main authenticated application chrome: RBAC-aware sidebar navigation, tenant badge,
+ * SignalR notification bell, 4-locale language switcher, dark/light toggle, and floating toasts.
+ */
 export function AppShell() {
   const { user, logout } = useAuth();
   const { t } = useTranslation();

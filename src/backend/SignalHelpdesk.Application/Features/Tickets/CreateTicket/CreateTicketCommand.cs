@@ -37,6 +37,11 @@ internal sealed class CreateTicketCommandValidator : AbstractValidator<CreateTic
     }
 }
 
+/// <summary>
+/// Creates a tenant-scoped support ticket with an auto-incremented per-organization code (e.g. <c>SIG-1001</c>),
+/// attaches the organization's SLA policy for the chosen priority, and records an immutable creation audit entry.
+/// Saving triggers <see cref="Domain.Events.TicketCreatedDomainEvent"/> for SignalR, notifications, and cache invalidation.
+/// </summary>
 internal sealed class CreateTicketCommandHandler(
     ITenantContext tenantContext,
     ICurrentUser currentUser,

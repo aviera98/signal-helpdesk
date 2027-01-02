@@ -23,6 +23,8 @@ export class ApiError extends Error {
   }
 }
 
+// Single-flight promise deduplicates concurrent 401 refresh calls so rotating refresh tokens
+// are never submitted twice in parallel (which would trigger backend reuse detection).
 let activeRefreshPromise: Promise<string | null> | null = null;
 let onSessionInvalidated: (() => void) | null = null;
 
@@ -90,6 +92,11 @@ interface RequestOptions {
   headers?: HeadersInit;
 }
 
+/**
+ * Core HTTP client wrapper that attaches the active JWT bearer token, synchronizes the UI's
+ * `Accept-Language` header with ASP.NET Core localization, performs a single automatic refresh-and-retry
+ * on `401 Unauthorized`, and parses RFC 9457 ProblemDetails into typed `ApiError` instances.
+ */
 export async function apiRequest<TResponse>(
   path: string,
   options: RequestOptions = {},

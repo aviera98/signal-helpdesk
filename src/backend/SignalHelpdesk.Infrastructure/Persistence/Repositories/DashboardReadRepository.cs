@@ -5,6 +5,11 @@ using SignalHelpdesk.Domain.Enums;
 
 namespace SignalHelpdesk.Infrastructure.Persistence.Repositories;
 
+/// <summary>
+/// Read-optimized repository that computes operational KPIs (backlog, SLA compliance, MTTR,
+/// priority breakdown, and active agent workload) for the current tenant. Results are cached
+/// by <c>GetDashboardSummaryQueryHandler</c> and invalidated immediately by ticket domain events.
+/// </summary>
 internal sealed class DashboardReadRepository(AppDbContext dbContext) : IDashboardReadRepository
 {
     public async Task<DashboardSummaryData> GetSummaryForCurrentTenantAsync(

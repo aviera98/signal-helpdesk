@@ -6,6 +6,11 @@ using SignalHelpdesk.Application.Behaviors;
 
 namespace SignalHelpdesk.Application;
 
+/// <summary>
+/// Registers the zero-dependency Custom CQRS pipeline (no MediatR).
+/// Scans the Application assembly to register all command/query/domain-event handlers and wraps each
+/// command/query handler in a deterministic decorator chain: LoggingDecorator -> ValidationDecorator -> Handler.
+/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services) =>
@@ -66,6 +71,10 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>
+    /// Registers the concrete handler and composes the outer-to-inner execution pipeline:
+    /// LoggingDecorator (OpenTelemetry span + timing) -> ValidationDecorator (FluentValidation) -> Handler.
+    /// </summary>
     private static void RegisterDecoratedHandler(
         IServiceCollection services,
         Type serviceInterface,
