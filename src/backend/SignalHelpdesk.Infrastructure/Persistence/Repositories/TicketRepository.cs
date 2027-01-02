@@ -5,6 +5,10 @@ using SignalHelpdesk.Domain.Enums;
 
 namespace SignalHelpdesk.Infrastructure.Persistence.Repositories;
 
+/// <summary>
+/// Tenant-scoped EF Core repository for tickets, comments, and immutable audit activities.
+/// All queries automatically inherit <see cref="AppDbContext"/>'s fail-closed <c>OrganizationId</c> filter.
+/// </summary>
 internal sealed class TicketRepository(AppDbContext dbContext) : ITicketRepository
 {
     public async Task<PagedResult<Ticket>> GetPagedForCurrentTenantAsync(
@@ -82,6 +86,7 @@ internal sealed class TicketRepository(AppDbContext dbContext) : ITicketReposito
             .Include(c => c.Author)
             .Where(c => c.TicketId == ticketId);
 
+        // SQL-level internal note isolation: requesters never receive internal staff notes over the wire.
         if (!includeInternal)
         {
             query = query.Where(c => !c.IsInternal);
@@ -102,6 +107,7 @@ internal sealed class TicketRepository(AppDbContext dbContext) : ITicketReposito
             .Include(a => a.Actor)
             .Where(a => a.TicketId == ticketId);
 
+        // Hide internal-note creation audit entries from requesters so internal staff discussions stay confidential.
         if (!includeInternalNotesActivity)
         {
             query = query.Where(a => a.ActivityType != TicketActivityType.InternalNoteAdded);

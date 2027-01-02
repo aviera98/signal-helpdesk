@@ -12,6 +12,10 @@ import {
 import { useRealtime } from '@/features/realtime/RealtimeContext';
 import { cn } from '@/lib/utils';
 
+/**
+ * Header status indicator showing live SignalR WebSocket connectivity alongside the
+ * persistent in-app notification popover (unread counter, click-to-navigate, and mark-all-read).
+ */
 export function NotificationBell() {
   const { t } = useTranslation();
   const navigate = useNavigate();

@@ -17,12 +17,18 @@ import { getDashboardSummaryApi } from '@/features/sla/slaAndDashboardApi';
 import { SystemStatusCard } from '@/features/system/SystemStatusCard';
 import { STAFF_ROLES } from '@/types/auth';
 
+/**
+ * Operational landing page: staff see live KPIs, priority breakdown, active agent workload,
+ * and Redis cache status; requesters see tenant/RBAC overview cards.
+ */
 export function OverviewPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
 
   const isStaff = user ? STAFF_ROLES.includes(user.role) : false;
 
+  // Always refetch on mount (in addition to SignalR `DashboardInvalidated` invalidations)
+  // so navigating back from Tickets immediately reflects fresh priority/backlog metrics.
   const dashboardQuery = useQuery({
     queryKey: ['dashboard-summary', user?.organization.id],
     queryFn: getDashboardSummaryApi,

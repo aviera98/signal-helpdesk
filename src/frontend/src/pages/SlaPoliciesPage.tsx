@@ -17,6 +17,10 @@ import {
 import { priorityBadgeVariant } from '@/pages/TicketsPage';
 import { ORG_ADMIN_ROLES } from '@/types/auth';
 
+/**
+ * Organization SLA target configuration screen. Agents have read-only visibility;
+ * only Owners and Admins can persist changes (`PUT /api/v1/sla-policies`).
+ */
 export function SlaPoliciesPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
@@ -54,6 +58,8 @@ export function SlaPoliciesPage() {
       await queryClient.invalidateQueries({ queryKey: ['sla-policies'] });
     },
     onError: (err) => {
+      // Prefer the first field-level FluentValidation code from ProblemDetails.errors
+      // before falling back to the top-level errorCode so users see actionable localized messages.
       const code =
         err instanceof ApiError
           ? (err.problem?.errors?.[0]?.code ?? err.errorCode)

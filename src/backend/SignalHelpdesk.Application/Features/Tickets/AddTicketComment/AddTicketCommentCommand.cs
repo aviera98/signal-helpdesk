@@ -28,6 +28,11 @@ internal sealed class AddTicketCommentCommandValidator : AbstractValidator<AddTi
     }
 }
 
+/// <summary>
+/// Adds a public reply or staff-only internal note to a ticket, enforces requester ownership and RBAC,
+/// and records immutable audit trail entries. A requester replying to a <c>WaitingOnCustomer</c> ticket
+/// automatically transitions it back to <c>InProgress</c>.
+/// </summary>
 internal sealed class AddTicketCommentCommandHandler(
     ITenantContext tenantContext,
     ICurrentUser currentUser,
@@ -57,6 +62,7 @@ internal sealed class AddTicketCommentCommandHandler(
             return Result.Failure<TicketCommentDto>(TicketErrors.AccessDenied);
         }
 
+        // Enforce internal note isolation at the application layer in addition to SQL filtering and SignalR rooms.
         if (command.IsInternal && !isStaff)
         {
             return Result.Failure<TicketCommentDto>(TicketErrors.InternalNotesForbidden);

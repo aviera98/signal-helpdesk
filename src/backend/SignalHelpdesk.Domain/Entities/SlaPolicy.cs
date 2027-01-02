@@ -3,6 +3,11 @@ using SignalHelpdesk.Domain.Primitives;
 
 namespace SignalHelpdesk.Domain.Entities;
 
+/// <summary>
+/// Per-organization SLA target configuration mapped to a <see cref="TicketPriority"/>.
+/// Defines first-response and resolution windows (in minutes) plus the percentage threshold
+/// at which active tickets transition to <see cref="Enums.SlaStatus.AtRisk"/>.
+/// </summary>
 public sealed class SlaPolicy : Entity<Guid>, ITenantEntity
 {
     private SlaPolicy() : base(Guid.Empty)

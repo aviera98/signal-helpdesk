@@ -5,6 +5,11 @@ using SignalHelpdesk.Domain.Primitives;
 
 namespace SignalHelpdesk.Domain.Entities;
 
+/// <summary>
+/// Core aggregate root representing a tenant-scoped support ticket or incident.
+/// Encapsulates the RBAC lifecycle state machine (<see cref="CanTransition"/>), deterministic SLA evaluation
+/// (<see cref="EvaluateSla"/>), and domain events dispatched atomically after <c>SaveChangesAsync</c>.
+/// </summary>
 public sealed class Ticket : Entity<Guid>, ITenantEntity
 {
     private Ticket() : base(Guid.Empty)
@@ -147,6 +152,10 @@ public sealed class Ticket : Entity<Guid>, ITenantEntity
         return Result.Success();
     }
 
+    /// <summary>
+    /// Attaches response and resolution due timestamps from the organization's <see cref="SlaPolicy"/>
+    /// and immediately evaluates SLA state using the supplied (or current) UTC timestamp for deterministic testing.
+    /// </summary>
     public void ApplySlaPolicy(SlaPolicy policy, DateTimeOffset? utcNow = null)
     {
         SlaAtRiskThresholdPercent = policy.AtRiskThresholdPercent;

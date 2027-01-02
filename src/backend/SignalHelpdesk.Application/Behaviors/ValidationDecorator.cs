@@ -5,6 +5,10 @@ using SignalHelpdesk.Domain.Primitives;
 
 namespace SignalHelpdesk.Application.Behaviors;
 
+/// <summary>
+/// Inner CQRS pipeline decorator that executes all registered FluentValidation validators in parallel
+/// and short-circuits invalid requests with a structured <see cref="ValidationError"/> before hitting persistence.
+/// </summary>
 public static class ValidationDecorator
 {
     public sealed class CommandBaseHandler<TCommand>(

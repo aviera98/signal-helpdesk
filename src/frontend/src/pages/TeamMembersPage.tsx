@@ -36,6 +36,10 @@ type CreateMemberFormValues = z.infer<typeof createMemberSchema>;
 
 const ASSIGNABLE_ROLES: Array<Exclude<SystemRole, 'Owner'>> = ['Admin', 'Agent', 'Requester'];
 
+/**
+ * Organization team directory and RBAC role management page.
+ * Staff can view all tenant members; Owners and Admins can provision new accounts and update roles.
+ */
 export function TeamMembersPage() {
   const { user } = useAuth();
   const { t } = useTranslation();

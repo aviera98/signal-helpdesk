@@ -20,6 +20,11 @@ internal sealed class RefreshTokenCommandValidator : AbstractValidator<RefreshTo
     }
 }
 
+/// <summary>
+/// Rotates a valid refresh token into a new access + refresh token pair.
+/// Refresh tokens are stored strictly as SHA-256 hashes; presenting a previously revoked token triggers
+/// reuse detection and immediately revokes every active refresh token for that user.
+/// </summary>
 internal sealed class RefreshTokenCommandHandler(
     IRefreshTokenRepository refreshTokenRepository,
     IUserRepository userRepository,
@@ -41,6 +46,8 @@ internal sealed class RefreshTokenCommandHandler(
             return Result.Failure<AuthResponse>(AuthErrors.InvalidRefreshToken);
         }
 
+        // Reuse detection: a previously rotated/revoked token presented again indicates potential token theft.
+        // Immediately invalidate all active sessions for the user to force fresh authentication.
         if (existingToken.IsRevoked)
         {
             await refreshTokenRepository.RevokeAllActiveForUserAsync(existingToken.UserId, utcNow, cancellationToken);

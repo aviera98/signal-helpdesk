@@ -4,6 +4,11 @@ using Serilog.Context;
 
 namespace SignalHelpdesk.Api.Infrastructure;
 
+/// <summary>
+/// Propagates or generates an <c>X-Correlation-Id</c>, attaches baseline HTTP security headers,
+/// and enriches Serilog's <see cref="LogContext"/> with tenant and user identifiers for every request.
+/// Must run after <c>UseAuthentication()</c> so JWT claims (<c>org_id</c>, <c>sub</c>) are populated.
+/// </summary>
 internal sealed class ObservabilityAndSecurityMiddleware(RequestDelegate next)
 {
     public const string CorrelationIdHeader = "X-Correlation-Id";

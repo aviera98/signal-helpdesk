@@ -10,6 +10,12 @@ using SignalHelpdesk.Infrastructure.Persistence;
 
 namespace SignalHelpdesk.Infrastructure.Sla;
 
+/// <summary>
+/// Evaluates active tickets across all organizations for SLA degradation (<c>AtRisk</c> / <c>Breached</c>).
+/// Runs in two phases: first discovers organizations with open tickets via <c>IgnoreQueryFilters()</c>,
+/// then opens an isolated DI scope per organization with <see cref="ITenantContext.SetTenant"/> so EF Core
+/// Global Query Filters and domain event handlers remain strictly tenant-scoped.
+/// </summary>
 internal sealed class SlaMonitorService(
     IServiceScopeFactory scopeFactory,
     ILogger<SlaMonitorService> logger)
@@ -19,6 +25,7 @@ internal sealed class SlaMonitorService(
         DateTimeOffset utcNow,
         CancellationToken cancellationToken = default)
     {
+        // Phase 1: discover distinct tenants that currently have active, non-breached tickets.
         List<Guid> organizationIds;
         await using (var discoveryScope = scopeFactory.CreateAsyncScope())
         {
@@ -37,6 +44,7 @@ internal sealed class SlaMonitorService(
 
         var transitionedCount = 0;
 
+        // Phase 2: evaluate each organization inside its own scoped DbContext and TenantContext.
         foreach (var orgId in organizationIds)
         {
             await using var orgScope = scopeFactory.CreateAsyncScope();

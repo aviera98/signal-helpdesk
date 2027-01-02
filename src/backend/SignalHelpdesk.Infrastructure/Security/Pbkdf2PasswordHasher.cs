@@ -3,6 +3,11 @@ using SignalHelpdesk.Application.Abstractions.Security;
 
 namespace SignalHelpdesk.Infrastructure.Security;
 
+/// <summary>
+/// Native .NET PBKDF2-SHA256 password hasher (100,000 iterations, 128-bit random salt, 256-bit derived key).
+/// Uses <see cref="CryptographicOperations.FixedTimeEquals"/> to prevent timing attacks and avoids native
+/// C/C++ dependencies across Linux/Docker containers. Format: <c>{iterations}.{saltHex}.{hashHex}</c>.
+/// </summary>
 public sealed class Pbkdf2PasswordHasher : IPasswordHasher
 {
     private const int SaltSize = 16;
